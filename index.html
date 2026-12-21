@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casino-Imperium</title>
+<meta name="claude:search" content="Ein Idle-Spiel, in dem man vom Hinterzimmer aus ein Casino-Imperium aufbaut: am Spielautomaten-Hebel ziehen, Spielautomaten, Roulette, Blackjack, Hotels und Casino-Yachten kaufen, die automatisch Geld verdienen. Mit Verbesserungen, goldenen Chips als Zufallsbonus und Neueröffnung in neuen Städten für Ruf-Punkte. Grüner Spieltisch-Filz, Gold und Rot, ein großer gezeichneter Spielautomat. Ähnlich wie Clicker- oder Tycoon-Spiele.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#0e5a3a;--felt2:#0a432b;--felt3:#07311f;--gold:#f2c14e;--gold2:#b8862a;--red:#d1213b;--wine:#6e0c1d;--ink:#fdf6e3;--dim:#b9d3c4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--felt);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(ellipse at 30% 0%,#167048 0%,transparent 60%)}
+h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);color:var(--gold)}
+h2{font-size:clamp(26px,3.4vw,34px);color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:8px}
+header .in{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;justify-content:space-between}
+#city{color:var(--dim);font-size:17px}
+#city b{color:var(--ink)}
+#bar{position:sticky;top:0;z-index:5;background:var(--felt3);border-block:2px solid var(--gold2);padding-block:10px}
+#bar .in{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+#money{font-size:clamp(28px,4.4vw,42px);font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}
+#cps{color:var(--dim);font-variant-numeric:tabular-nums}
+#buff{margin-left:auto;color:var(--gold);font-weight:600}
+main .in{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main .in{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#left{position:sticky;top:90px;align-self:start}}
+#left{text-align:center}
+#pull{display:block;width:100%;max-width:400px;margin:0 auto;padding:0;border:0;background:none;touch-action:manipulation;position:relative;-webkit-tap-highlight-color:transparent}
+#pull svg{display:block;width:100%;height:auto}
+@media(max-width:899px){#pull{max-width:290px}}
+#pull:active svg{transform:translateY(2px)}
+.hint{color:var(--dim);margin:6px 0 0}
+#wrap{position:relative}
+.pop{position:absolute;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;text-shadow:0 2px 0 #000;animation:up 1s ease-out forwards;white-space:nowrap;transform:translateX(-50%)}
+.pop.big{font-family:Limelight,serif;font-size:34px;color:#fff}
+@keyframes up{to{transform:translate(-50%,-90px);opacity:0}}
+#lever{transform-box:fill-box;transform-origin:50% 100%}
+#lever.go{animation:lev .4s ease-in-out}
+@keyframes lev{45%{transform:scaleY(-.65)}100%{transform:none}}
+.lt{animation:blink 1s steps(1) infinite}
+.lt:nth-child(even){animation-delay:.5s}
+@keyframes blink{50%{opacity:.25}}
+section h2{margin-bottom:12px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.head h2{margin:0}
+.amt{display:flex;gap:4px;background:var(--felt3);padding:4px;border-radius:999px}
+.amt button{min-width:52px;min-height:40px;border:0;border-radius:999px;background:none;font-weight:600;color:var(--dim)}
+.amt button[aria-pressed=true]{background:var(--gold);color:#2a1a00}
+#shop{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;padding:10px 14px 10px 10px;border-radius:14px;border:1px solid #ffffff1f;background:var(--felt2);min-height:76px}
+.row:not(.no):hover{background:#0d4f33;border-color:var(--gold2)}
+.row.no{cursor:not-allowed}
+.row.no .cost{color:#e98a96}
+.row svg{width:56px;height:56px}
+.row b{display:block;font-size:18px}
+.row small{display:block;color:var(--dim);font-size:14px;line-height:1.3}
+.cost{text-align:right;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cost span{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+.row.lock{opacity:.55;cursor:default}
+#ups{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.up{text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--gold2);background:linear-gradient(#123f2b,#0b3121);min-height:44px}
+.up b{display:block;color:var(--gold)}
+.up small{display:block;color:var(--dim);font-size:14px;line-height:1.3}
+.up .p{display:block;margin-top:6px;font-weight:800}
+.up.no{border-color:#ffffff1f;cursor:not-allowed}
+.up.no .p{color:#e98a96}
+.empty{color:var(--dim);margin:0}
+#upsec{margin-top:28px}
+#pres{background:var(--wine);background-image:radial-gradient(ellipse at 80% 0%,#a3162f 0%,transparent 65%)}
+#pres .in{display:grid;gap:20px 40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){#pres .in{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+#pres p{margin:8px 0;max-width:62ch}
+.big{font-size:clamp(34px,5vw,52px);font-weight:800;color:var(--gold);line-height:1.1;font-variant-numeric:tabular-nums}
+.btn{min-height:48px;padding:10px 22px;border-radius:999px;border:0;background:var(--gold);color:#2a1a00;font-weight:800;font-size:17px}
+.btn:disabled{background:#ffffff26;color:#ffffff8c;cursor:not-allowed}
+.btn.ghost{background:none;border:2px solid var(--gold);color:var(--gold)}
+.btn.warn{background:none;border:2px solid #e98a96;color:#ffc2ca}
+#stats{background:var(--felt3)}
+#stats .in{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){#stats .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;margin:0}
+dt{color:var(--dim)}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;background:#00000040;color:var(--ink);border:1px solid #ffffff33;border-radius:10px;padding:10px;font-size:16px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
+#gold{position:fixed;z-index:9;width:76px;height:76px;padding:0;border:0;background:none;display:none;animation:float 3s ease-in-out infinite}
+#gold svg{width:100%;height:100%}
+@keyframes float{50%{transform:translateY(-10px) rotate(8deg)}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;background:var(--felt3);border:2px solid var(--gold);border-radius:14px;padding:12px 18px;max-width:min(92vw,440px);font-weight:600;display:none;text-align:center}
+#modal{position:fixed;inset:0;z-index:11;background:#000a;display:none;align-items:center;justify-content:center;padding:16px}
+#modal>div{background:var(--felt2);border:2px solid var(--gold);border-radius:18px;padding:24px;max-width:420px;width:100%;text-align:center}
+#modal p{margin:10px 0 18px}
+@media(prefers-reduced-motion:reduce){.lt,#gold,#lever.go{animation:none}.pop{animation:fade 1s forwards}@keyframes fade{to{opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in"><h1>Casino-Imperium</h1><div id="city">Standort: <b>Hinterzimmer</b></div></div></header>
+<div id="bar" class="band"><div class="in"><span id="money">0 €</span><span id="cps">0 € pro Sekunde</span><span id="buff"></span></div></div>
+
+<main class="band"><div class="in">
+<div id="left">
+ <div id="wrap">
+ <button id="pull" aria-label="Am Hebel ziehen">
+ <svg viewBox="0 0 400 540" aria-hidden="true">
+  <defs>
+   <linearGradient id="gBody" x1="0" x2="1"><stop offset="0" stop-color="#e8344b"/><stop offset="1" stop-color="#a30f25"/></linearGradient>
+   <linearGradient id="gGold" x1="0" x2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c8922c"/></linearGradient>
+   <linearGradient id="gReel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfcfcf"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient>
+   <linearGradient id="gRod" x1="0" x2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8d8d8d"/></linearGradient>
+   <radialGradient id="gBall" cx=".35" cy=".35"><stop offset="0" stop-color="#ff7d8d"/><stop offset="1" stop-color="#b0102a"/></radialGradient>
+   <symbol id="s7" viewBox="-30 -30 60 60" overflow="visible"><text y="20" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="58" fill="#d1213b" stroke="#5a0010" stroke-width="2">7</text></symbol>
+   <symbol id="sbar" viewBox="-30 -30 60 60" overflow="visible"><rect x="-27" y="-13" width="54" height="26" rx="4" fill="#1b1b1b"/><text y="7" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="18" fill="#fff">BAR</text></symbol>
+   <symbol id="sch" viewBox="-30 -30 60 60" overflow="visible"><path d="M-9 6 Q-4 -12 6 -22 M10 8 Q8 -8 6 -22" stroke="#2e7d32" stroke-width="3" fill="none"/><path d="M6 -22 q12 -4 16 4 q-10 4 -16 -4z" fill="#43a047"/><circle cx="-10" cy="10" r="11" fill="#c4122c"/><circle cx="11" cy="12" r="11" fill="#e0243c"/><circle cx="-14" cy="6" r="3" fill="#ff9aa6"/><circle cx="7" cy="8" r="3" fill="#ff9aa6"/></symbol>
+   <symbol id="sbell" viewBox="-30 -30 60 60" overflow="visible"><path d="M0 -24 C-14 -24 -16 -8 -17 4 C-18 12 -24 14 -24 18 L24 18 C24 14 18 12 17 4 C16 -8 14 -24 0 -24z" fill="#f2c14e"/><path d="M6 -22 C14 -18 15 -6 16 4 C17 12 22 14 22 17 L10 17 C12 4 12 -12 6 -22z" fill="#c8922c"/><circle cy="23" r="5" fill="#c8922c"/><path d="M-10 -14 Q-12 -4 -13 6" stroke="#fff3c4" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+   <symbol id="sdia" viewBox="-30 -30 60 60" overflow="visible"><polygon points="-24,-8 -12,-20 12,-20 24,-8 0,24" fill="#2a9df4"/><polygon points="-24,-8 24,-8 0,24" fill="#1769b8"/><polygon points="-12,-20 0,-8 12,-20" fill="#9fd4ff"/><polygon points="-24,-8 -12,-20 0,-8" fill="#5cb8ff"/></symbol>
+  </defs>
+  <ellipse cx="190" cy="522" rx="170" ry="14" fill="#00000055"/>
+  <!-- lever -->
+  <g id="lever"><rect x="350" y="96" width="12" height="150" rx="6" fill="url(#gRod)"/><circle cx="356" cy="92" r="20" fill="url(#gBall)"/></g>
+  <rect x="334" y="232" width="34" height="46" rx="10" fill="#6b6b6b"/><rect x="334" y="232" width="12" height="46" rx="6" fill="#9a9a9a"/>
+  <!-- cabinet side shadow -->
+  <path d="M330 110 L346 124 L346 506 L330 512z" fill="#6e0c1d"/>
+  <!-- body -->
+  <rect x="40" y="104" width="292" height="410" rx="22" fill="url(#gBody)"/>
+  <rect x="48" y="114" width="6" height="388" rx="3" fill="#ff8a98" opacity=".7"/>
+  <!-- marquee -->
+  <rect x="28" y="14" width="316" height="100" rx="26" fill="url(#gGold)"/>
+  <rect x="44" y="28" width="284" height="72" rx="16" fill="#3a0812"/>
+  <g fill="#fff3c4"><circle class="lt" cx="40" cy="64" r="5"/><circle class="lt" cx="332" cy="64" r="5"/><circle class="lt" cx="70" cy="21" r="4"/><circle class="lt" cx="110" cy="21" r="4"/><circle class="lt" cx="150" cy="21" r="4"/><circle class="lt" cx="190" cy="21" r="4"/><circle class="lt" cx="230" cy="21" r="4"/><circle class="lt" cx="270" cy="21" r="4"/><circle class="lt" cx="310" cy="21" r="4"/><circle class="lt" cx="90" cy="107" r="4"/><circle class="lt" cx="130" cy="107" r="4"/><circle class="lt" cx="170" cy="107" r="4"/><circle class="lt" cx="210" cy="107" r="4"/><circle class="lt" cx="250" cy="107" r="4"/><circle class="lt" cx="290" cy="107" r="4"/></g>
+  <text x="186" y="78" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="40" fill="#f2c14e">JACKPOT</text>
+  <!-- screen -->
+  <rect x="62" y="138" width="248" height="152" rx="14" fill="url(#gGold)"/>
+  <rect x="72" y="148" width="228" height="132" rx="8" fill="#141414"/>
+  <rect x="80" y="156" width="66" height="116" rx="6" fill="url(#gReel)"/>
+  <rect x="153" y="156" width="66" height="116" rx="6" fill="url(#gReel)"/>
+  <rect x="226" y="156" width="66" height="116" rx="6" fill="url(#gReel)"/>
+  <use id="r0" href="#s7" x="83" y="184" width="60" height="60"/>
+  <use id="r1" href="#sch" x="156" y="184" width="60" height="60"/>
+  <use id="r2" href="#sbell" x="229" y="184" width="60" height="60"/>
+  <rect x="72" y="212" width="228" height="4" fill="#d1213b" opacity=".75"/>
+  <!-- display -->
+  <rect x="82" y="310" width="208" height="52" rx="8" fill="#141414"/>
+  <text x="186" y="330" text-anchor="middle" font-family="Outfit,sans-serif" font-size="13" fill="#b9d3c4">PRO ZUG</text>
+  <text id="pz" x="186" y="353" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="22" fill="#f2c14e">1 €</text>
+  <!-- buttons + coin slot -->
+  <circle cx="110" cy="396" r="16" fill="#f2c14e"/><circle cx="106" cy="392" r="6" fill="#fff3c4"/>
+  <circle cx="156" cy="396" r="16" fill="#2a9df4"/><circle cx="152" cy="392" r="6" fill="#bfe3ff"/>
+  <rect x="226" y="380" width="50" height="34" rx="6" fill="#3a0812"/><rect x="246" y="386" width="10" height="22" rx="3" fill="#000"/>
+  <!-- tray -->
+  <rect x="70" y="434" width="232" height="56" rx="10" fill="url(#gGold)"/>
+  <rect x="82" y="444" width="208" height="36" rx="6" fill="#3a0812"/>
+  <g fill="#f2c14e" stroke="#b8862a" stroke-width="2"><ellipse cx="130" cy="472" rx="16" ry="6"/><ellipse cx="156" cy="468" rx="16" ry="6"/><ellipse cx="146" cy="462" rx="16" ry="6"/><ellipse cx="230" cy="472" rx="16" ry="6"/></g>
+ </svg>
+ </button>
+ </div>
+ <p class="hint">Am Hebel ziehen oder auf den Automaten tippen. Drei Siebener zahlen das Zehnfache.</p>
+</div>
+
+<div id="right">
+ <section>
+  <div class="head"><h2>Spielsaal</h2>
+   <div class="amt" role="group" aria-label="Kaufmenge"><button id="a1" aria-pressed="true">×1</button><button id="a10" aria-pressed="false">×10</button><button id="a100" aria-pressed="false">×100</button><button id="amax" aria-pressed="false">Max</button></div>
+  </div>
+  <div id="shop"></div>
+ </section>
+ <section id="upsec">
+  <h2>Verbesserungen</h2>
+  <div id="ups"></div>
+ </section>
+</div>
+</div></main>
+
+<section id="pres" class="band"><div class="in">
+ <div>
+  <h2>Neue Stadt eröffnen</h2>
+  <p>Verkaufe dein Casino und eröffne in einer größeren Stadt neu. Geld, Spielsaal und Verbesserungen fangen von vorne an, aber dein Ruf zieht mit: jeder Ruf-Punkt bringt dauerhaft 5 % mehr Einnahmen.</p>
+  <p id="pnext"></p>
+  <button class="btn" id="pbtn" disabled>Neu eröffnen</button>
+ </div>
+ <div>
+  <div>Ruf jetzt</div><div class="big" id="ruf">0</div>
+  <div style="margin-top:12px">Ruf bei Neueröffnung</div><div class="big" id="gain">+0</div>
+ </div>
+</div></section>
+
+<section id="stats" class="band"><div class="in">
+ <div>
+  <h2>Statistik</h2>
+  <dl id="dl" style="margin-top:12px"></dl>
+ </div>
+ <div>
+  <h2>Spielstand</h2>
+  <p style="color:var(--dim);margin:12px 0">Wird automatisch in diesem Browser gespeichert. Mit dem Code kannst du ihn auf ein anderes Gerät mitnehmen.</p>
+  <textarea id="code" aria-label="Spielstand-Code" placeholder="Hier einen Code einfügen und Laden drücken"></textarea>
+  <div class="btns"><button class="btn ghost" id="exp">Code kopieren</button><button class="btn ghost" id="imp">Code laden</button><button class="btn warn" id="rst">Alles löschen</button></div>
+ </div>
+</div></section>
+<footer class="band"><div class="in">Casino-Imperium. Ein Idle-Spiel, nur mit Spielgeld.</div></footer>
+
+<button id="gold" aria-label="Goldener Chip">
+ <svg viewBox="0 0 80 80"><circle cx="40" cy="42" r="36" fill="#00000055"/><circle cx="40" cy="38" r="36" fill="#f2c14e"/><circle cx="40" cy="38" r="30" fill="none" stroke="#fff3c4" stroke-width="8" stroke-dasharray="10 9"/><circle cx="40" cy="38" r="21" fill="#c8922c"/><text x="40" y="47" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="26" fill="#fff3c4">$</text></svg>
+</button>
+<div id="toast" role="status"></div>
+<div id="modal"><div><h2 id="mt"></h2><p id="mp"></p><div class="btns" style="justify-content:center"><button class="btn" id="mok">Weiter</button><button class="btn ghost" id="mno" style="display:none">Abbrechen</button></div></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const B=[
+ ['Spielautomat',15,.2,'#d1213b','Klingelt rund um die Uhr'],
+ ['Würfeltisch',120,1.5,'#f2c14e','Die Würfel fallen, das Haus gewinnt'],
+ ['Roulette-Kessel',1100,9,'#1f1f1f','Rien ne va plus, aber nur für die Gäste'],
+ ['Blackjack-Tisch',12e3,50,'#2a7de1','21 für dich, mehr für uns'],
+ ['Poker-Saal',13e4,280,'#7b3fe4','Hohe Einsätze, höhere Gewinne'],
+ ['Cocktail-Bar',14e5,1500,'#ff7a1a','Wer einen Drink hat, spielt länger'],
+ ['Hotel-Turm',2e7,9e3,'#e8e1cf','Wer hier schläft, spielt hier'],
+ ['Show-Bühne',33e7,55e3,'#e5398f','Abendshows locken Busladungen an'],
+ ['VIP-Lounge',51e8,35e4,'#0c6e5a','Für die ganz großen Fische'],
+ ['Casino-Yacht',75e9,22e5,'#ffffff','Ein schwimmendes Casino auf hoher See']
+];
+const LIGHT=['#f2c14e','#e8e1cf','#ffffff','#ff7a1a'];
+const TIERS=[[1,10,'Roter Teppich'],[10,50,'Goldene Beschläge'],[25,500,'Profi-Personal'],[50,5e3,'Prominente Gäste'],[100,5e4,'Legendärer Ruf'],[150,5e5,'Eigene Fernsehshow']];
+const CLICK=[['Glücksbringer',100],['Polierter Hebel',5e3],['Goldener Hebel',25e4],['Hufeisen',25e6],['Vierblättriges Kleeblatt',25e8],['Hand des Midas',25e10]];
+const GLOB=[['Neon-Schild',5e5],['Werbetafeln an der Autobahn',5e8],['Fernsehwerbung',5e11],['Weltweite Kampagne',5e14]];
+const CITIES=['Hinterzimmer','Kurstadt-Casino','Hafen-Casino','Wüsten-Resort','Insel-Paradies','Orbit-Casino'];
+const SYM=['#s7','#sbar','#sch','#sbell','#sdia'];
+
+const UP=[];
+B.forEach((b,i)=>TIERS.forEach(([n,m,name],k)=>UP.push({id:'b'+i+'t'+k,name,d:b[0]+': doppelter Ertrag',c:b[1]*m,ok:()=>S.b[i]>=n,t:'b',i})));
+CLICK.forEach(([name,c],k)=>UP.push({id:'c'+k,name,d:'Doppelt pro Zug, plus 1 % der Einnahmen pro Sekunde',c,ok:()=>S.all>=c*.4,t:'c'}));
+GLOB.forEach(([name,c],k)=>UP.push({id:'g'+k,name,d:'Alle Einnahmen ×2',c,ok:()=>S.all>=c*.3,t:'g'}));
+
+const fresh=()=>({m:0,tot:0,all:0,clicks:0,jack:0,golds:0,b:B.map(()=>0),u:[],ruf:0,city:0,t:Date.now(),bx:1,bu:0,buy:1,start:Date.now()});
+let S=fresh();
+
+const U=['Mio.','Mrd.','Bio.','Brd.','Trio.','Trd.','Quadr.','Quadrd.','Quint.','Quintd.'];
+const f=n=>{
+ if(!isFinite(n))return '∞';
+ if(n<10)return n.toLocaleString('de-DE',{maximumFractionDigits:1});
+ if(n<1e6)return Math.floor(n).toLocaleString('de-DE');
+ const e=Math.floor(Math.log10(n)/3)-2;
+ if(e<U.length)return (n/10**((e+2)*3)).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+U[e];
+ return n.toExponential(2).replace('.',',');
+};
+const eur=n=>f(n)+' €';
+
+const has=id=>S.u.includes(id);
+const cnt=p=>S.u.filter(x=>x.startsWith(p)).length;
+const bMult=i=>2**S.u.filter(x=>x.startsWith('b'+i+'t')).length;
+const buffX=()=>Date.now()<S.bu?S.bx:1;
+const glob=()=>(1+.05*S.ruf)*2**cnt('g')*buffX();
+const rate=i=>B[i][2]*bMult(i)*glob();
+const cps=()=>B.reduce((s,b,i)=>s+S.b[i]*rate(i),0);
+const click=()=>{const c=cnt('c');return 2**c*glob()+cps()*.01*c};
+const cost=(i,n)=>B[i][1]*1.15**S.b[i]*(1.15**n-1)/.15;
+const maxN=i=>Math.max(0,Math.floor(Math.log(S.m*.15/(B[i][1]*1.15**S.b[i])+1)/Math.log(1.15)));
+const buyN=i=>S.buy==='max'?Math.max(1,maxN(i)):S.buy;
+const gainRuf=()=>Math.floor(Math.sqrt(S.tot/1e8));
+const cityName=c=>CITIES[c]||('Imperium Nr. '+(c+1));
+const earn=x=>{S.m+=x;S.tot+=x;S.all+=x};
+
+/* shop */
+const chip=(c,i)=>`<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="30" r="25" fill="#0006"/><circle cx="28" cy="27" r="25" fill="${c}"/><circle cx="28" cy="27" r="20" fill="none" stroke="${LIGHT.includes(c)?'#7a5200':'#fff'}" stroke-width="6" stroke-dasharray="7 6" opacity=".8"/><circle cx="28" cy="27" r="14" fill="${c}"/><text id="n${i}" x="28" y="33" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="16" fill="${LIGHT.includes(c)?'#2a1a00':'#fff'}">0</text></svg>`;
+$('shop').innerHTML=B.map((b,i)=>`<button class="row" id="b${i}">${chip(b[3],i)}<div><b>${b[0]}</b><small>${b[4]}</small><small id="rt${i}"></small></div><div class="cost" id="c${i}"></div></button>`).join('');
+B.forEach((b,i)=>$('b'+i).addEventListener('click',()=>{
+ if($('b'+i).classList.contains('lock'))return;
+ const n=buyN(i),c=cost(i,n);
+ if(S.m<c||n<1)return;
+ S.m-=c;S.b[i]+=n;draw(true);
+}));
+const amts={a1:1,a10:10,a100:100,amax:'max'};
+Object.keys(amts).forEach(k=>$(k).addEventListener('click',()=>{S.buy=amts[k];setAmt()}));
+const setAmt=()=>Object.keys(amts).forEach(k=>$(k).setAttribute('aria-pressed',amts[k]===S.buy));
+
+/* upgrades */
+let upKey='';
+const avail=()=>UP.filter(u=>!has(u.id)&&u.ok()).sort((a,b)=>a.c-b.c);
+const drawUps=()=>{
+ const list=avail(),key=list.map(u=>u.id).join();
+ if(key!==upKey){
+  upKey=key;
+  $('ups').innerHTML=list.length?list.map(u=>`<button class="up" data-id="${u.id}"><b>${u.name}</b><small>${u.d}</small><span class="p">${eur(u.c)}</span></button>`).join(''):'<p class="empty">Gerade keine neuen Verbesserungen. Kauf mehr für den Spielsaal, dann tauchen neue auf.</p>';
+ }
+ for(const el of $('ups').querySelectorAll('.up')){const u=UP.find(x=>x.id===el.dataset.id);el.classList.toggle('no',S.m<u.c)}
+};
+$('ups').addEventListener('click',e=>{
+ const el=e.target.closest('.up');if(!el)return;
+ const u=UP.find(x=>x.id===el.dataset.id);
+ if(!u||has(u.id)||S.m<u.c)return;
+ S.m-=u.c;S.u.push(u.id);toast(u.name+' gekauft');draw(true);
+});
+
+/* main draw */
+const draw=full=>{
+ const c=cps();
+ $('money').textContent=eur(S.m);
+ $('cps').textContent=eur(c)+' pro Sekunde';
+ $('pz').textContent=eur(click());
+ $('buff').textContent=buffX()>1?`Glückssträhne ×${S.bx} · ${Math.ceil((S.bu-Date.now())/1000)} s`:'';
+ const top=S.b.reduce((a,n,i)=>n>0?i:a,-1);
+ B.forEach((b,i)=>{
+  const row=$('b'+i),lock=i>top+1&&S.all<b[1];
+  row.style.display=i>top+2&&S.all<b[1]?'none':'';
+  row.classList.toggle('lock',lock);
+  const n=buyN(i),co=cost(i,n);
+  row.classList.toggle('no',!lock&&S.m<co);
+  $('n'+i).textContent=S.b[i];
+  if(lock){row.querySelector('b').textContent='Noch geheim';row.querySelectorAll('small')[0].textContent='Wird sichtbar, wenn du '+eur(b[1])+' verdient hast';$('rt'+i).textContent='';$('c'+i).innerHTML='';return}
+  row.querySelector('b').textContent=b[0];row.querySelectorAll('small')[0].textContent=b[4];
+  $('rt'+i).textContent='+'+eur(rate(i))+' pro Sekunde je Stück'+(S.b[i]?' · zusammen '+eur(rate(i)*S.b[i]):'');
+  $('c'+i).innerHTML=`${eur(co)}<span>×${n}</span>`;
+ });
+ drawUps();
+ const g=gainRuf();
+ $('ruf').textContent=S.ruf+' (+'+S.ruf*5+' %)';
+ $('gain').textContent='+'+g;
+ $('pbtn').disabled=g<1;
+ $('pbtn').textContent=g<1?'Neu eröffnen':`In „${cityName(S.city+1)}“ eröffnen`;
+ $('pnext').textContent=`Nächster Ruf-Punkt, wenn du in dieser Stadt insgesamt ${eur((g+1)**2*1e8)} verdient hast (bisher ${eur(S.tot)}).`;
+ $('city').innerHTML='';$('city').append('Standort: ');const bb=document.createElement('b');bb.textContent=cityName(S.city);$('city').append(bb);
+ if(full||Math.random()<.2){
+  const secs=Math.floor((Date.now()-S.start)/1000);
+  const rows=[['Geld verdient (diese Stadt)',eur(S.tot)],['Geld verdient (insgesamt)',eur(S.all)],['Hebel gezogen',f(S.clicks)],['Jackpots',f(S.jack)],['Goldene Chips gefangen',f(S.golds)],['Spieltische und Gebäude',f(S.b.reduce((a,b)=>a+b,0))],['Verbesserungen',f(S.u.length)+' von '+UP.length],['Eröffnete Städte',f(S.city+1)],['Spielzeit',Math.floor(secs/3600)+' h '+Math.floor(secs%3600/60)+' min']];
+  $('dl').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+ }
+};
+
+/* slot machine */
+let spin=null;
+const pop=(x,y,txt,big)=>{
+ const p=document.createElement('span');p.className='pop'+(big?' big':'');p.textContent=txt;
+ p.style.left=x+'px';p.style.top=y+'px';$('wrap').append(p);setTimeout(()=>p.remove(),1000);
+};
+$('pull').addEventListener('click',e=>{
+ const jack=Math.random()<1/25;
+ const v=click()*(jack?10:1);
+ earn(v);S.clicks++;if(jack)S.jack++;
+ const r=$('wrap').getBoundingClientRect();
+ const x=e.clientX?e.clientX-r.left:r.width/2, y=e.clientY?e.clientY-r.top:r.height*.4;
+ pop(x,y,'+'+eur(v));
+ if(jack)setTimeout(()=>pop(r.width/2,r.height*.3,'JACKPOT!',true),450);
+ const lv=$('lever');lv.classList.remove('go');void lv.getBBox();lv.classList.add('go');
+ const fin=jack?['#s7','#s7','#s7']:(()=>{let a;do{a=[0,1,2].map(()=>SYM[Math.floor(Math.random()*5)])}while(a[0]===a[1]&&a[1]===a[2]);return a})();
+ clearInterval(spin);let t=0;
+ spin=setInterval(()=>{t++;[0,1,2].forEach(k=>{$('r'+k).setAttribute('href',t>=4+k*2?fin[k]:SYM[Math.floor(Math.random()*5)])});if(t>=8)clearInterval(spin)},55);
+ draw();
+});
+
+/* golden chip */
+let nextGold=Date.now()+45e3+Math.random()*6e4,goldEnd=0;
+const showGold=()=>{
+ const g=$('gold');
+ g.style.left=(10+Math.random()*(innerWidth-110))+'px';
+ g.style.top=(90+Math.random()*(innerHeight-200))+'px';
+ g.style.display='block';goldEnd=Date.now()+12e3;
+};
+$('gold').addEventListener('click',()=>{
+ $('gold').style.display='none';S.golds++;
+ nextGold=Date.now()+60e3+Math.random()*9e4;
+ if(Math.random()<.5){const v=Math.max(50,Math.min(cps()*900,S.m*.15+cps()*60));earn(v);toast('Ein Highroller verspielt '+eur(v)+' an deinen Tischen!')}
+ else{S.bx=7;S.bu=Date.now()+30e3;toast('Glückssträhne! 30 Sekunden lang alle Einnahmen ×7')}
+ draw(true);
+});
+
+/* prestige */
+$('pbtn').addEventListener('click',()=>{
+ const g=gainRuf();if(g<1)return;
+ ask('Neu eröffnen?',`Du verkaufst dein Casino und eröffnest „${cityName(S.city+1)}“. Geld, Spielsaal und Verbesserungen starten von vorne, du bekommst ${g} Ruf-Punkte (+${g*5} % Einnahmen für immer).`,()=>{
+  const k=fresh();k.all=S.all;k.clicks=S.clicks;k.jack=S.jack;k.golds=S.golds;k.ruf=S.ruf+g;k.city=S.city+1;k.buy=S.buy;k.start=S.start;S=k;upKey='';setAmt();save();draw(true);
+  toast('Willkommen in '+cityName(S.city)+'!');
+ });
+});
+
+/* ui helpers */
+let tt;
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)};
+let onOk=null;
+const ask=(title,txt,ok)=>{$('mt').textContent=title;$('mp').textContent=txt;onOk=ok;$('mno').style.display=ok?'':'none';$('mok').textContent=ok?'Ja, los':'Weiter';$('modal').style.display='flex';$('mok').focus()};
+$('mok').addEventListener('click',()=>{$('modal').style.display='none';const f2=onOk;onOk=null;f2&&f2()});
+$('mno').addEventListener('click',()=>{$('modal').style.display='none';onOk=null});
+
+/* save */
+const KEY='casino-imperium-v1';
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=o=>{const k=fresh();if(!o||typeof o!=='object')return k;for(const x in k)if(x in o)k[x]=o[x];k.b=B.map((_,i)=>Number(o.b?.[i])||0);k.u=Array.isArray(o.u)?o.u.filter(id=>UP.some(u=>u.id===id)):[];return k};
+const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+$('exp').addEventListener('click',async()=>{save();$('code').value=enc();$('code').select();try{await navigator.clipboard.writeText($('code').value);toast('Code kopiert')}catch(e){toast('Code steht im Feld, bitte selbst kopieren')}});
+$('imp').addEventListener('click',()=>{
+ try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(!Array.isArray(o.b))throw 0;S=load(o);upKey='';setAmt();save();draw(true);toast('Spielstand geladen')}
+ catch(e){toast('Dieser Code ist ungültig')}
+});
+$('rst').addEventListener('click',()=>ask('Alles löschen?','Dein ganzes Imperium, Ruf und Statistik werden gelöscht. Das lässt sich nicht rückgängig machen.',()=>{S=fresh();upKey='';setAmt();save();draw(true)}));
+
+/* loop */
+let last=performance.now(),saveT=0;
+const tick=()=>{
+ const now=performance.now(),dt=Math.min((now-last)/1000,5);last=now;
+ earn(cps()*dt);
+ if(Date.now()>nextGold&&$('gold').style.display!=='block')showGold();
+ if($('gold').style.display==='block'&&Date.now()>goldEnd){$('gold').style.display='none';nextGold=Date.now()+60e3+Math.random()*9e4}
+ draw();
+ if((saveT+=dt)>5){saveT=0;save()}
+};
+addEventListener('visibilitychange',()=>{if(document.hidden)save();else last=performance.now()});
+addEventListener('pagehide',save);
+
+const start=data=>{
+ let o=data&&data.S;
+ if(!o){try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+ S=load(o);setAmt();
+ const away=Math.min((Date.now()-S.t)/1000,8*3600);
+ if(o&&away>30){const v=cps()*away*.5;if(v>0){earn(v);ask('Willkommen zurück','Während du weg warst ('+Math.floor(away/3600)+' h '+Math.floor(away%3600/60)+' min), hat dein Casino '+eur(v)+' eingenommen.',null)}}
+ S.t=Date.now();
+ draw(true);
+ setInterval(tick,100);
+ window.claude?.hot?.snapshot?.(()=>({S:{...S,t:Date.now()}}));
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
