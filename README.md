@@ -2,9 +2,11 @@
 
 Ein Idle-Spiel im Browser: Vom Hinterzimmer aus baust du ein Casino-Imperium auf.
 
-- Am Spielautomaten-Hebel ziehen bringt Geld, drei Siebener zahlen das Zehnfache.
-- Spielautomaten, Roulette, Blackjack, Hotel-Türme bis zur Casino-Yacht kaufen, die von selbst verdienen.
-- Verbesserungen, goldene Chips als Zufallsbonus und Neueröffnung in neuen Städten für dauerhafte Ruf-Punkte.
+- Du siehst dein Casino von innen und stellst Spielautomaten, Würfel-, Roulette-, Blackjack- und Poker-Tische, Bars, Show-Bühnen und den Riesen-Jackpot auf freie Plätze.
+- Jedes Gerät lässt sich einzeln bis Stufe 50 verbessern, bei Stufe 10, 25 und 50 verdoppelt sich sein Ertrag.
+- Das Casino wird in 8 Stufen ausgebaut, vom Hinterzimmer bis zum Mega-Resort, mit mehr Platz und neuen Geräten.
+- Neue Standorte (Hafenstadt, Wüstenstadt, Inselparadies, Metropole) kaufen und zwischen ihnen wechseln, alle verdienen gleichzeitig.
+- Glücksautomat am Eingang zum Selberziehen und goldene Chips als Zufallsbonus.
 - Der Spielstand wird im Browser gespeichert und lässt sich per Code auf ein anderes Gerät mitnehmen.
 
 Das ganze Spiel steckt in einer einzigen Datei, `index.html`. Zum Spielen einfach im Browser öffnen oder über GitHub Pages veröffentlichen.
