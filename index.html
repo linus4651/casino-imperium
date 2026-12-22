@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casino-Imperium</title>
-<meta name="claude:search" content="Ein Idle-Spiel, in dem man sein eigenes Casino sieht und aufbaut: Spielautomaten und Tische auf freie Plätze stellen, einzeln verbessern, das Casino vom Hinterzimmer zum Mega-Resort ausbauen und weitere Städte als Standorte kaufen. Slots, Blackjack und europäisches Roulette lassen sich mit dem Spielgeld selbst spielen. Gezeichneter Casino-Saal mit rotem Teppich und Leuchtschild. Ähnlich wie Tycoon- oder Clicker-Spiele.">
+<meta name="claude:search" content="Ein Idle-Spiel, in dem man sein eigenes Casino sieht und aufbaut: Spielautomaten und Tische auf freie Plätze stellen, einzeln verbessern, das Casino vom Hinterzimmer zum Mega-Resort ausbauen und weitere Städte als Standorte kaufen. Slots, Blackjack und europäisches Roulette lassen sich mit dem Spielgeld selbst spielen. Blackjack mit Teilen. Gezeichneter Casino-Saal mit rotem Teppich und Leuchtschild. Ähnlich wie Tycoon- oder Clicker-Spiele.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
@@ -96,7 +96,7 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 @keyframes float{50%{transform:translateY(-10px) rotate(8deg)}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;background:var(--felt3);border:2px solid var(--gold);border-radius:14px;padding:12px 18px;max-width:min(92vw,440px);font-weight:600;display:none;text-align:center}
 #modal{position:fixed;inset:0;z-index:11;background:#000a;display:none;align-items:center;justify-content:center;padding:16px}
-#modal>div{background:var(--felt2);border:2px solid var(--gold);border-radius:18px;padding:24px;max-width:420px;width:100%;text-align:center}
+#modal>div{max-height:calc(100vh - 32px);overflow-y:auto;background:var(--felt2);border:2px solid var(--gold);border-radius:18px;padding:24px;max-width:420px;width:100%;text-align:center}
 #modal p{margin:10px 0 18px}
 
 #plays{margin-top:20px}
@@ -154,6 +154,16 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 .cell.o{grid-column:auto;grid-row:auto;font-size:15px;background-color:#0e5a3a}
 .cell.o.red{background:#c4122c}.cell.o.black{background:#1b1b1b}
 @media(min-width:760px){.board{grid-template-columns:repeat(14,minmax(0,1fr))}.cell{grid-column:var(--hc);grid-row:var(--hr)}.outs{grid-template-columns:repeat(9,minmax(0,1fr))}}
+.bjhs{display:flex;flex-wrap:wrap;gap:10px}
+.bjh{border-radius:14px;padding:8px 10px;border:2px solid transparent}
+.bjh.on{border-color:var(--gold);background:#0004}
+#news details{background:var(--felt2);border-radius:14px;padding:12px 16px;margin-top:8px;max-width:900px}
+#news summary{cursor:pointer;min-height:28px}
+#news ul,#modal ul{margin:8px 0 0;padding-left:20px}
+#news li{margin:4px 0;max-width:70ch}
+#modal ul{text-align:left;margin-bottom:12px}
+#modal b{display:block;text-align:left;margin-top:8px;color:var(--gold)}
+.nl{display:block;color:var(--dim)}
 @media(prefers-reduced-motion:reduce){.lt,#gold,#lever.go,.card{animation:none}.pop{animation:fade 1s forwards}@keyframes fade{to{opacity:0}}}
 </style>
 </head>
@@ -217,6 +227,7 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
  </div>
 </div></main>
 
+<section id="news" class="band"><div class="in"><h2>Neuigkeiten</h2><p class="sub">Was Linus, der Entwickler, zuletzt ins Casino eingebaut hat.</p><div id="newsl"></div></div></section>
 <section id="stats" class="band"><div class="in">
  <div><h2>Statistik</h2><dl id="dl"></dl></div>
  <div>
@@ -226,7 +237,7 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
   <div class="btns"><button class="btn ghost" id="exp">Code kopieren</button><button class="btn ghost" id="imp">Code laden</button><button class="btn warn" id="rst">Alles löschen</button></div>
  </div>
 </div></section>
-<footer class="band"><div class="in">Casino-Imperium. Ein Idle-Spiel, nur mit Spielgeld.</div></footer>
+<footer class="band"><div class="in">Casino-Imperium · entwickelt von Linus · Version <span id="ver"></span>. Ein Idle-Spiel, nur mit Spielgeld.</div></footer>
 
 <button id="gold" aria-label="Goldener Chip">
  <svg viewBox="0 0 80 80"><circle cx="40" cy="42" r="36" fill="#00000055"/><circle cx="40" cy="38" r="36" fill="#f2c14e"/><circle cx="40" cy="38" r="30" fill="none" stroke="#fff3c4" stroke-width="8" stroke-dasharray="10 9"/><circle cx="40" cy="38" r="21" fill="#c8922c"/><text x="40" y="47" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="26" fill="#fff3c4">$</text></svg>
@@ -266,7 +277,7 @@ const CITIES=[
 const SYM=['#s7','#sbar','#sch','#sbell','#sdia'];
 
 const newCasino=()=>({lv:1,g:Array(MAXLV*COLS).fill(null)});
-const fresh=()=>({m:0,all:0,clicks:0,jack:0,golds:0,ups:0,gw:0,gl:0,bet:10,bjs:null,cur:0,L:[newCasino()],t:Date.now(),bx:1,bu:0,start:Date.now()});
+const fresh=()=>({m:0,all:0,clicks:0,jack:0,golds:0,ups:0,gw:0,gl:0,bet:10,bjs:null,seen:'',cur:0,L:[newCasino()],t:Date.now(),bx:1,bu:0,start:Date.now()});
 let S=fresh();
 let sel=null; // null = overview, number = tile index
 
@@ -499,9 +510,11 @@ $('gold').addEventListener('click',()=>{
 /* ---------- dialogs ---------- */
 let tt,onOk=null;
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)};
-const ask=(title,txt,ok)=>{$('mt').textContent=title;$('mp').textContent=txt;onOk=ok;$('mno').style.display=ok?'':'none';$('mok').textContent=ok?'Ja, los':'Weiter';$('modal').style.display='flex';$('mok').focus()};
-$('mok').addEventListener('click',()=>{$('modal').style.display='none';const k=onOk;onOk=null;k&&k()});
-$('mno').addEventListener('click',()=>{$('modal').style.display='none';onOk=null});
+const askQ=[];
+const ask=(title,txt,ok,html)=>{if($('modal').style.display==='flex'){askQ.push([title,txt,ok,html]);return}$('mt').textContent=title;if(html)$('mp').innerHTML=txt;else $('mp').textContent=txt;onOk=ok;$('mno').style.display=ok?'':'none';$('mok').textContent=ok?'Ja, los':'Weiter';$('modal').style.display='flex';$('mok').focus({preventScroll:true});$('modal').firstElementChild.scrollTop=0};
+const nextAsk=()=>{const q=askQ.shift();if(q)ask(...q)};
+$('mok').addEventListener('click',()=>{$('modal').style.display='none';const k=onOk;onOk=null;k&&k();nextAsk()});
+$('mno').addEventListener('click',()=>{$('modal').style.display='none';onOk=null;nextAsk()});
 
 /* ---------- save / load ---------- */
 const KEY='casino-imperium-v2',OLD='casino-imperium-v1';
@@ -522,7 +535,12 @@ const load=o=>{
  if(!k.L.length)k.L=[newCasino()];
  k.cur=Math.min(k.L.length-1,Math.max(0,o.cur|0));
  const ok=h=>Array.isArray(h)&&h.every(c=>Array.isArray(c)&&c[0]>=0&&c[0]<13&&c[1]>=0&&c[1]<4);
- const b=o.bjs;if(b&&ok(b.p)&&ok(b.d)&&b.bet>0)k.bjs={p:b.p,d:b.d,bet:+b.bet,st:b.st==='play'?'play':'done',msg:String(b.msg||''),c:String(b.c||'')};
+ const b=o.bjs;
+ if(b&&ok(b.d)){
+  const hs=Array.isArray(b.h)?b.h:(ok(b.p)?[{c:b.p,bet:b.bet}]:[]);
+  if(hs.length&&hs.length<=4&&hs.every(h=>ok(h.c)&&h.bet>0))k.bjs={h:hs.map(h=>({c:h.c,bet:+h.bet,ace:!!h.ace,r:h.r?String(h.r):''})),d:b.d,i:Math.min(hs.length-1,Math.max(0,b.i|0)),st:b.st==='play'?'play':'done',msg:String(b.msg||''),c:String(b.c||'')};
+ }
+ if(typeof o.seen==='string')k.seen=o.seen;
  return k;
 };
 const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
@@ -606,47 +624,77 @@ $('gbody').addEventListener('click',e=>{
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const RK=['A','2','3','4','5','6','7','8','9','10','B','D','K'],SU=['♠','♥','♦','♣'];
 const card=()=>[Math.floor(Math.random()*13),Math.floor(Math.random()*4)];
-const hv=h=>{let s=0,a=0;for(const[r]of h){s+=r===0?11:Math.min(10,r+1);if(r===0)a++}while(s>21&&a){s-=10;a--}return s};
+const cv=r=>r===0?11:Math.min(10,r+1);
+const hv=h=>{let s=0,a=0;for(const[r]of h){s+=cv(r);if(r===0)a++}while(s>21&&a){s-=10;a--}return s};
 const isBJ=h=>h.length===2&&hv(h)===21;
 const cardHTML=c=>`<div class="card${c[1]===1||c[1]===2?' r':''}"><span>${RK[c[0]]}</span><i>${SU[c[1]]}</i></div>`;
+const MAXH=4;
+const actH=()=>S.bjs.h[S.bjs.i];
+const canSplit=()=>{const g=S.bjs,h=actH();return g.h.length<MAXH&&h.c.length===2&&cv(h.c[0][0])===cv(h.c[1][0])&&S.m>=h.bet};
 const bjDraw=()=>{
  const g=S.bjs,w=$('bjw');if(!w)return;
- const play=g&&g.st==='play';
+ const play=g&&g.st==='play',multi=g&&g.h.length>1;
+ const hands=g?g.h.map((h,j)=>`<div class="bjh${play&&multi&&j===g.i?' on':''}"><h4>${multi?'Hand '+(j+1):'Du'} · ${hv(h.c)} · Einsatz ${eur(h.bet)}${h.r?' · '+esc(h.r):''}</h4><div class="hand">${h.c.map(cardHTML).join('')}</div></div>`).join(''):'<h4>Du</h4><div class="hand"></div>';
  w.innerHTML=`<div class="bjt">
   <h4>Bank${g?' · '+(play?hv([g.d[0]]):hv(g.d)):''}</h4><div class="hand">${g?g.d.map((c,i)=>i===1&&play?'<div class="card back"></div>':cardHTML(c)).join(''):''}</div>
-  <p class="rule">Blackjack zahlt 3 zu 2 · Bank zieht bis 16, steht ab 17</p>
-  <h4>Du${g?' · '+hv(g.p):''}${g?' · Einsatz '+eur(g.bet):''}</h4><div class="hand">${g?g.p.map(cardHTML).join(''):''}</div>
+  <p class="rule">Blackjack zahlt 3 zu 2 · Bank zieht bis 16, steht ab 17 · Teilen bei zwei gleichwertigen Karten, bis zu ${MAXH} Hände</p>
+  <div class="bjhs">${hands}</div>
  </div>
- <p id="gmsg" class="gmsg ${g?.c==='win'||g?.c==='lose'?g.c:''}">${esc(g?.msg||'Setz deinen Einsatz und lass austeilen.')}</p>
- ${play?`<div class="btns"><button class="btn" data-j="hit">Karte</button><button class="btn" data-j="stand">Halten</button><button class="btn ghost" data-j="dbl"${g.p.length===2&&S.m>=g.bet?'':' disabled'}>Verdoppeln</button></div>`
+ <p id="gmsg" class="gmsg ${g?.c==='win'||g?.c==='lose'?g.c:''}">${esc(g?.msg||(play&&multi?'Du spielst Hand '+(g.i+1)+'.':'Setz deinen Einsatz und lass austeilen.'))}</p>
+ ${play?`<div class="btns"><button class="btn" data-j="hit">Karte</button><button class="btn" data-j="stand">Halten</button><button class="btn ghost" data-j="dbl"${actH().c.length===2&&S.m>=actH().bet?'':' disabled'}>Verdoppeln</button><button class="btn ghost" data-j="split"${canSplit()?'':' disabled'}>Teilen</button></div>`
  :`${betBox()}<button class="btn go" data-j="deal">Austeilen</button>`}`;
  updBet();
 };
-const bjEnd=()=>{
- const g=S.bjs,pv=hv(g.p);let win=0,m,c='lose';
- if(isBJ(g.p)&&!isBJ(g.d)){win=g.bet*2.5;m='Blackjack! Du bekommst '+eur(win);c='win'}
- else if(isBJ(g.d)&&!isBJ(g.p))m='Die Bank hat Blackjack.';
- else if(isBJ(g.p))  {win=g.bet;m='Beide Blackjack, Einsatz zurück.';c=''}
- else if(pv>21)m='Über 21, leider verloren.';
- else{
-  while(hv(g.d)<17)g.d.push(card());
-  const dv=hv(g.d);
-  if(dv>21){win=g.bet*2;m='Die Bank hat sich überkauft! Gewonnen: '+eur(win);c='win'}
-  else if(pv>dv){win=g.bet*2;m='Gewonnen: '+eur(win);c='win'}
-  else if(pv===dv){win=g.bet;m='Unentschieden, Einsatz zurück.';c=''}
-  else m='Die Bank gewinnt mit '+dv+'.';
+const bjSettle=()=>{
+ const g=S.bjs;let total=0,stake=0;
+ const one=g.h.length===1;
+ if(g.h.some(h=>hv(h.c)<=21)&&!(one&&isBJ(g.h[0].c)))while(hv(g.d)<17)g.d.push(card());
+ const dv=hv(g.d),dbj=isBJ(g.d);
+ for(const h of g.h){
+  const pv=hv(h.c),nat=one&&isBJ(h.c);let w=0;stake+=h.bet;
+  if(nat&&!dbj){w=h.bet*2.5;h.r='Blackjack!'}
+  else if(nat&&dbj){w=h.bet;h.r='unentschieden'}
+  else if(dbj){h.r='Bank hat Blackjack'}
+  else if(pv>21){h.r='über 21'}
+  else if(dv>21||pv>dv){w=h.bet*2;h.r='gewonnen'}
+  else if(pv===dv){w=h.bet;h.r='unentschieden'}
+  else h.r='verloren';
+  total+=w;
  }
- S.m+=win;S.gw+=win;g.st='done';g.msg=m;g.c=c;
+ S.m+=total;S.gw+=total;g.st='done';
+ const net=total-stake;
+ g.msg=(dbj&&one?'Die Bank hat Blackjack. ':dv>21?'Die Bank hat sich überkauft! ':'')+(net>0?'Gewonnen: '+eur(total):net===0?(total?'Einsatz zurück.':'Nichts gewonnen.'):total?'Zurück: '+eur(total)+' von '+eur(stake):'Leider verloren.');
+ g.c=net>0?'win':net<0?'lose':'';
  bjDraw();draw();
+};
+const bjNext=()=>{
+ const g=S.bjs;
+ while(true){
+  g.i++;
+  if(g.i>=g.h.length){bjSettle();return}
+  const h=actH();
+  if(h.c.length<2)h.c.push(card());
+  if(h.ace||hv(h.c)>=21)continue;
+  break;
+ }
+ bjDraw();
 };
 $('gbody').addEventListener('click',e=>{
  const b=e.target.closest('[data-j]');if(!b||b.disabled)return;
  const a=b.dataset.j,g=S.bjs;
- if(a==='deal'){const bet=S.bet;if(bet>S.m){noMoney();return}S.m-=bet;S.gl+=bet;S.bjs={p:[card(),card()],d:[card(),card()],bet,st:'play'};if(isBJ(S.bjs.p)||isBJ(S.bjs.d))bjEnd();else bjDraw();save();return}
+ if(a==='deal'){const bet=S.bet;if(bet>S.m){noMoney();return}S.m-=bet;S.gl+=bet;S.bjs={h:[{c:[card(),card()],bet}],d:[card(),card()],i:0,st:'play'};if(isBJ(S.bjs.h[0].c)||isBJ(S.bjs.d))bjSettle();else bjDraw();save();return}
  if(!g||g.st!=='play')return;
- if(a==='hit'){g.p.push(card());if(hv(g.p)>=21)bjEnd();else bjDraw()}
- if(a==='stand')bjEnd();
- if(a==='dbl'){if(S.m<g.bet||g.p.length!==2)return;S.m-=g.bet;S.gl+=g.bet;g.bet*=2;g.p.push(card());bjEnd()}
+ const h=actH();
+ if(a==='hit'){h.c.push(card());if(hv(h.c)>=21)bjNext();else bjDraw()}
+ if(a==='stand')bjNext();
+ if(a==='dbl'){if(S.m<h.bet||h.c.length!==2)return;S.m-=h.bet;S.gl+=h.bet;h.bet*=2;h.c.push(card());bjNext()}
+ if(a==='split'){
+  if(!canSplit())return;
+  S.m-=h.bet;S.gl+=h.bet;
+  const ace=h.c[0][0]===0,n={c:[h.c.pop()],bet:h.bet,ace};
+  h.ace=ace;h.c.push(card());g.h.splice(g.i+1,0,n);
+  if(ace||hv(h.c)>=21)bjNext();else bjDraw();
+ }
  save();
 });
 
@@ -709,6 +757,20 @@ $('gbody').addEventListener('click',e=>{
  }
 });
 
+/* ---------- news for players: add a new entry at the top for every update ---------- */
+const NEWS=[
+ {v:'3.1',d:'22.12.2026',t:'Teilen beim Blackjack',i:['Beim Blackjack kannst du jetzt teilen: Hast du zwei gleichwertige Karten, spielst du sie als zwei eigene Hände weiter, bis zu vier Hände.','Nach dem Teilen darfst du auch verdoppeln. Geteilte Asse bekommen je eine Karte.','Neu: diese Neuigkeiten. Nach jedem Update siehst du hier, was dazugekommen ist.']},
+ {v:'3.0',d:'22.12.2026',t:'Selbst spielen',i:['Slots, Blackjack und Roulette kannst du jetzt selbst spielen, mit dem Geld aus deinem Casino.','Ein Spiel wird frei, sobald der passende Automat oder Tisch in deinem Casino steht.','In der Statistik siehst du, wie viel du eingesetzt hast und ob du im Plus bist.']},
+ {v:'2.0',d:'21.12.2026',t:'Dein Casino zum Ansehen',i:['Du siehst dein Casino jetzt von innen und stellst Automaten und Tische selbst auf.','Jedes Gerät lässt sich einzeln verbessern, bis Stufe 50.','Das Casino wächst in 8 Stufen vom Hinterzimmer zum Mega-Resort.','Neue Standorte: Hafenstadt, Wüstenstadt, Inselparadies und Metropole.']},
+ {v:'1.0',d:'21.12.2026',t:'Eröffnung',i:['Das erste Casino-Imperium: Glücksautomat mit Hebel, goldene Chips und Einnahmen im Schlaf.']}
+];
+const vnum=v=>v.split('.').reduce((a,x)=>a*1000+(+x||0),0)*(v.includes('.')?1:1000);
+const drawNews=()=>{
+ $('ver').textContent=NEWS[0].v;
+ $('newsl').innerHTML=NEWS.map((x,j)=>`<details${j===0?' open':''}><summary><b>Version ${x.v}</b> · ${x.t} <span class="sub">· ${x.d}</span></summary><ul>${x.i.map(t=>'<li>'+t+'</li>').join('')}</ul></details>`).join('');
+};
+drawNews();
+
 /* ---------- loop ---------- */
 let last=performance.now(),saveT=0;
 const tick=()=>{
@@ -729,6 +791,9 @@ const start=data=>{
  S=load(o);sel=data&&typeof data.sel==='number'?data.sel:null;
  const away=Math.min((Date.now()-S.t)/1000,8*3600);
  render();
+ const nv=NEWS[0].v;
+ if(o&&S.seen!==nv){const nw=NEWS.filter(x=>vnum(x.v)>vnum(S.seen||'0'));ask('Neu in Version '+nv,'<span class="nl">Von Linus, dem Entwickler:</span>'+nw.slice(0,3).map(x=>`<b>Version ${x.v}: ${x.t}</b><ul>${x.i.map(t=>'<li>'+t+'</li>').join('')}</ul>`).join(''),null,true)}
+ S.seen=nv;
  if(migr)ask('Neues Casino!','Dein Casino ist jetzt zu sehen und du stellst alles selbst auf. Das Geld aus deinem alten Spielstand hast du zurückbekommen, damit kannst du gleich loslegen.',null);
  else if(o&&away>30){const v=cps()*away*.5;if(v>0){earn(v);ask('Willkommen zurück','Während du weg warst ('+Math.floor(away/3600)+' h '+Math.floor(away%3600/60)+' min), haben deine Casinos '+eur(v)+' eingenommen.',null)}}
  S.t=Date.now();draw(true);
