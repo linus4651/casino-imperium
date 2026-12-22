@@ -8,7 +8,7 @@ Ein Idle-Spiel im Browser: Vom Hinterzimmer aus baust du ein Casino-Imperium auf
 - Jedes Gerät lässt sich einzeln bis Stufe 50 verbessern, bei Stufe 10, 25 und 50 verdoppelt sich sein Ertrag.
 - Das Casino wird in 8 Stufen ausgebaut, vom Hinterzimmer bis zum Mega-Resort, mit mehr Platz und neuen Geräten.
 - Neue Standorte (Hafenstadt, Wüstenstadt, Inselparadies, Metropole) kaufen und zwischen ihnen wechseln, alle verdienen gleichzeitig.
-- Slots, Blackjack (mit Teilen) und europäisches Roulette selbst spielen, mit dem Geld aus deinem Casino. Freigeschaltet, sobald der passende Automat oder Tisch steht.
+- Slots, Würfeltisch (Craps), europäisches Roulette, Blackjack (mit Teilen) und Poker (Casino Hold’em gegen die Bank) selbst spielen, mit dem Geld aus deinem Casino. Freigeschaltet, sobald der passende Automat oder Tisch steht.
 - Glücksautomat am Eingang zum Selberziehen und goldene Chips als Zufallsbonus.
 - Der Spielstand wird im Browser gespeichert und lässt sich per Code auf ein anderes Gerät mitnehmen.
 
