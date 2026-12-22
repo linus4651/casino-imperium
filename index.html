@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casino-Imperium</title>
-<meta name="claude:search" content="Ein Idle-Spiel, in dem man sein eigenes Casino sieht und aufbaut: Spielautomaten und Tische auf freie Plätze stellen, einzeln verbessern, das Casino vom Hinterzimmer zum Mega-Resort ausbauen und weitere Städte als Standorte kaufen. Slots, Würfeltisch, Roulette, Blackjack und Poker lassen sich mit dem Spielgeld selbst spielen. Gezeichneter Casino-Saal mit rotem Teppich und Leuchtschild. Ähnlich wie Tycoon- oder Clicker-Spiele.">
+<meta name="claude:search" content="Ein Idle-Spiel, in dem man sein eigenes Casino sieht und aufbaut: Spielautomaten und Tische auf freie Plätze stellen, einzeln verbessern, das Casino vom Hinterzimmer zum Mega-Resort ausbauen und weitere Städte als Standorte kaufen. Gäste spielen live an den Geräten. Sieben Slot-Automaten mit Freispielen, dazu Würfeltisch, Roulette, Blackjack und Poker zum Selbstspielen. Gezeichneter Casino-Saal mit rotem Teppich und Leuchtschild. Ähnlich wie Tycoon- oder Clicker-Spiele.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
@@ -117,11 +117,42 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 .gmsg.win{color:var(--gold)}.gmsg.lose{color:var(--bad)}
 .btn.go{display:block;margin:0 auto;min-width:220px;font-size:20px}
 .rule{color:var(--dim);font-size:14px;text-align:center}
-.slotm{background:linear-gradient(90deg,#e8344b,#a30f25);border-radius:26px;padding:14px 18px 22px;border:6px solid #f2c14e;max-width:480px;margin:0 auto}
-.mq{font-family:Limelight,serif;font-size:34px;color:var(--gold);text-align:center;background:#3a0812;border-radius:14px;margin-bottom:14px}
-.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#141414;padding:8px;border-radius:12px;position:relative}
-.reel{background:linear-gradient(#a9a9a9,#fff 28%,#fff 72%,#a9a9a9);border-radius:8px;padding:4px 8px}
-.reel svg{display:block;width:100%;height:auto;max-height:96px}
+.slotm{background:linear-gradient(90deg,var(--c1,#e8344b),var(--c3,#a30f25));border-radius:26px;padding:14px 16px 20px;border:6px solid var(--c2,#f2c14e);max-width:640px;margin:0 auto}
+.mq{font-family:Limelight,serif;font-size:clamp(26px,5vw,36px);color:#fff3c4;text-align:center;background:#0007;border-radius:14px;margin-bottom:12px;padding:2px 8px}
+.sgrid{display:grid;gap:6px;background:#141414;padding:6px;border-radius:12px;position:relative}
+.scol{background:linear-gradient(#a9a9a9,#fff 22%,#fff 78%,#a9a9a9);border-radius:8px;display:grid;gap:2px;padding:4px}
+.sc{border-radius:6px;padding:2px 4px;border:3px solid transparent}
+.sc svg{display:block;width:100%;height:auto;max-height:92px}
+.sc.hit{border-color:#f2c14e;background:#fff3c4;animation:hit .5s ease-in-out 2}
+@keyframes hit{50%{transform:scale(1.08)}}
+.fsb{margin-top:10px;text-align:center;font-weight:800;color:#fff3c4;background:#0007;border-radius:10px;padding:6px}
+.swl{text-align:center;color:var(--dim);min-height:1.5em;margin:0}
+.back{margin-bottom:12px;min-height:44px}
+.lobby{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.lcard{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:18px;border:3px solid var(--c2);background:linear-gradient(135deg,var(--c1),var(--c3));color:#fff;min-height:44px}
+.lcard:hover{transform:translateY(-2px)}
+.lcard b{font-family:Limelight,serif;font-weight:400;font-size:24px;color:#fff3c4;line-height:1.1}
+.lcard small{font-size:14px;line-height:1.35;color:#ffffffd9}
+.lprev{display:flex;gap:6px;background:#ffffffe6;border-radius:12px;padding:6px;margin-bottom:6px}
+.lprev svg{width:33%;height:auto;max-height:64px}
+.tags,.vol{font-size:13px;font-weight:600;color:#fff3c4}
+.ptab{margin-top:18px;background:var(--felt3);border-radius:14px;padding:10px 14px}
+.ptab summary{cursor:pointer;font-weight:700;min-height:28px}
+.ptab .pay div{gap:8px;flex-wrap:nowrap;align-items:center}
+.ptab .pay svg{width:40px;height:40px;flex:none;background:#fff;border-radius:8px}
+.ptab .pay span{display:block}
+.ptab .pay small{display:block;width:auto}
+#live{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:10px;background:var(--felt3);border-radius:12px;padding:8px 14px;font-size:15px}
+#live .dot{width:10px;height:10px;border-radius:50%;background:#ff3b52;animation:blink 1.2s steps(1) infinite}
+#live b{color:#ff8a98}
+#feed{color:var(--dim);flex:1 1 260px}
+#npcs,#fx{pointer-events:none}
+.npc{transform-box:fill-box;transform-origin:50% 100%;animation:bob 1.6s ease-in-out infinite}
+.npc.cheer{animation:cheer .5s ease-out 3}
+@keyframes bob{50%{transform:translateY(-1.5px)}}
+@keyframes cheer{40%{transform:translateY(-9px)}}
+.earn{font:800 17px Outfit,sans-serif;fill:#f2c14e;stroke:#3a0812;stroke-width:3px;paint-order:stroke;animation:earn 1.6s ease-out forwards}
+@keyframes earn{to{transform:translateY(-34px);opacity:0}}
 .line{position:absolute;left:4px;right:4px;top:50%;height:4px;margin-top:-2px;background:#d1213b;opacity:.8;pointer-events:none}
 .pay{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
 .pay div{display:flex;align-items:center;gap:2px;background:var(--felt3);border-radius:10px;padding:6px 10px;flex-wrap:wrap}
@@ -179,7 +210,7 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 .crb .btn{flex:1 1 120px}
 .crr div{display:block}
 .crr small{display:block}
-@media(prefers-reduced-motion:reduce){.lt,#gold,#lever.go,.card,.dice.roll svg{animation:none}.pop{animation:fade 1s forwards}@keyframes fade{to{opacity:0}}}
+@media(prefers-reduced-motion:reduce){.lt,#gold,#lever.go,.card,.dice.roll svg,.npc,.sc.hit,#live .dot{animation:none}.earn{animation:fade 1.6s forwards}.pop{animation:fade 1s forwards}@keyframes fade{to{opacity:0}}}
 </style>
 </head>
 <body>
@@ -187,7 +218,7 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 <div id="bar" class="band"><div class="in"><span id="money">0 €</span><span id="cps">0 € pro Sekunde</span><span id="buff"></span></div></div>
 
 <main class="band"><div class="in">
- <div><svg id="hall" viewBox="0 0 800 432" role="group" aria-label="Dein Casino"></svg><section id="plays"></section></div>
+ <div><svg id="hall" viewBox="0 0 800 432" role="group" aria-label="Dein Casino"></svg><div id="live"><span class="dot"></span><b>Live</b><span id="livec">0 Gäste</span><span id="feed"></span></div><section id="plays"></section></div>
  <div id="side">
   <div id="panel" aria-live="polite"></div>
   <div id="mach">
@@ -393,7 +424,10 @@ const drawHall=()=>{
   s+='</g>';
  }
  if(ghost)s+=`<text x="400" y="${WALL+10+lv*TH+TH/2+6}" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="18" fill="#f6dfa0" opacity=".85" pointer-events="none">Casino ausbauen für mehr Platz</text>`;
+ s+='<g id="npcs"></g><g id="fx"></g>';
  svg.innerHTML=s;
+ drawNpcs();
+ if(!NPC[S.cur])setTimeout(()=>npcTick(true),0);
 };
 const pickTile=el=>{
  const g=el.closest?.('.t');if(!g)return;
@@ -591,7 +625,7 @@ const openGame=g=>{
  if(g==='roul')rlBoardUpd();
  $('game').hidden=false;document.body.style.overflow='hidden';updBet();$('gclose').focus();
 };
-const closeGame=()=>{if(rl.spin||slotBusy||crBusy)return;game=null;$('game').hidden=true;document.body.style.overflow='';render()};
+const closeGame=()=>{if(rl.spin||slotBusy||crBusy||sfree>0)return;game=null;$('game').hidden=true;document.body.style.overflow='';render()};
 $('gclose').addEventListener('click',closeGame);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&game&&$('modal').style.display!=='flex')closeGame()});
 
@@ -613,31 +647,146 @@ const msg=(t,c)=>{const m=$('gmsg');if(m){m.textContent=t;m.className='gmsg '+(c
 const pay=(stake,win)=>{S.gl+=stake;S.gw+=win};
 const noMoney=()=>{msg('Dafür reicht dein Geld nicht. Setz weniger ein.','lose')};
 
-/* slots */
-const SW=[['#s7',1,80],['#sdia',2,40],['#sbell',3,20],['#sbar',4,10],['#sch',5,5]];
-const roll=()=>{let r=Math.random()*15;for(const s of SW){if((r-=s[1])<0)return s[0]}return '#sch'};
-let slotBusy=false;
-const sym=(id,h)=>`<svg viewBox="-30 -30 60 60" aria-hidden="true"><use${id?` id="${id}"`:''} href="${h}" x="-30" y="-30" width="60" height="60"/></svg>`;
-const slotsHTML=()=>`<div class="slotm"><div class="mq">SLOTS</div><div class="reels">${[0,1,2].map(k=>`<div class="reel">${[0,1,2].map(j=>sym('g'+k+j,SW[(k+j)%5][0])).join('')}</div>`).join('')}<div class="line"></div></div></div>
- <p id="gmsg" class="gmsg">Drei gleiche auf der roten Linie gewinnen.</p>
+/* slot machines: data + engine (pure, no DOM) */
+const L5=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]];
+const L3=[[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
+const RY=(w,p)=>[['r10',w[0],p[0]],['rB',w[1],p[1]],['rD',w[2],p[2]],['rK',w[3],p[3]],['rA',w[4],p[4]]];
+const SLOTS=[
+ {id:'klassik',n:'Klassik 777',d:'Der Automat von früher: 3 Walzen, eine Linie, Siebener jagen.',vol:1,reels:3,lines:[[1,1,1]],
+  sym:[['seven',1,[110]],['dia',2,[55]],['bell',3,[28]],['bar',4,[14]],['cherry',5,[8]]],col:['#d1213b','#f2c14e','#3a0812']},
+ {id:'frucht',n:'Fruchtfest',d:'Saftige Früchte auf 5 Walzen, oft kleine Gewinne. Der Stern ist Wild.',vol:1,reels:5,lines:L5,wild:'star',
+  sym:[['cherry',9,[7,18,55]],['lemon',9,[7,18,55]],['orange',8,[11,30,90]],['grape',6,[15,45,145]],['melon',5,[18,55,220]],['bell',3,[30,110,440]],['seven',2,[55,220,1100]],['star',2,[55,220,1100]]],col:['#ff8c1a','#2e9d4a','#5a1a0a']},
+ {id:'pharao',n:'Pharaos Gold',d:'Schätze aus der Wüste. Drei Pyramiden bringen 10 Freispiele mit doppeltem Gewinn.',vol:2,reels:5,lines:L5,wild:'sun',scatter:'pyramid',
+  sym:[...RY([11,10,9,8,7],[[6,18,60],[6,18,60],[9,25,75],[9,30,90],[12,36,120]]),['ankh',4,[18,60,250]],['eye',3,[25,90,360]],['scarab',2,[36,150,750]],['sun',2,[60,300,1500]],['pyramid',2.2,[6,30,150]]],col:['#c8922c','#1a3a6e','#2a1a08']},
+ {id:'tiefsee',n:'Tiefsee-Schatz',d:'Tauch nach Perlen. Die Perle ist Wild, drei Schatztruhen starten Freispiele.',vol:2,reels:5,lines:L5,wild:'pearl',scatter:'chest',
+  sym:[...RY([11,10,9,8,7],[[6,18,60],[6,18,60],[9,25,75],[9,30,90],[12,36,120]]),['shell',4,[18,60,250]],['starfish',3,[25,90,360]],['fish',2,[36,150,750]],['pearl',2,[60,300,1500]],['chest',2.2,[6,30,150]]],col:['#1f6fa0','#19b3c4','#06222e']},
+ {id:'westen',n:'Goldrausch',d:'Wilder Westen: Der Sheriffstern ist Wild, drei Geldsäcke bringen Freispiele.',vol:2,reels:5,lines:L5,wild:'sheriff',scatter:'bag',
+  sym:[...RY([11,10,9,8,7],[[6,18,60],[6,18,60],[9,25,75],[9,30,90],[12,36,120]]),['shoe',4,[18,60,250]],['hat',3,[25,90,360]],['nugget',2,[36,150,750]],['sheriff',2,[60,300,1500]],['bag',2.2,[6,30,150]]],col:['#a8551b','#e0a050','#2a160c']},
+ {id:'sterne',n:'Sternenfahrt',d:'Ab ins All. Der Komet ist Wild, drei UFOs starten Freispiele.',vol:2,reels:5,lines:L5,wild:'comet',scatter:'ufo',
+  sym:[...RY([11,10,9,8,7],[[6,18,60],[6,18,60],[9,25,75],[9,30,90],[12,36,120]]),['moon',4,[18,60,250]],['planet',3,[25,90,360]],['rocket',2,[36,150,750]],['comet',2,[60,300,1500]],['ufo',2.2,[6,30,150]]],col:['#3a3f9e','#e5398f','#0b1030']},
+ {id:'diamant',n:'Diamant-Rausch',d:'Selten, aber groß: 3 Walzen, 5 Linien und ein Wild, das Gewinne verdoppelt.',vol:3,reels:3,lines:L3,wild:'bigdia',wmul:2,
+  sym:[['blank',8,[0]],['ruby',3,[11]],['emerald',3,[19]],['dia',2,[36]],['crown',1.2,[140]],['bigdia',0.8,[360]]],col:['#7a0f3a','#f2c14e','#1a0610']}
+];
+const FREE=10,FMUL=2;
+const pick=sm=>{let t=0;for(const s of sm)t+=s[1];let r=Math.random()*t;for(const s of sm)if((r-=s[1])<0)return s[0];return sm[0][0]};
+const spinGrid=g=>Array.from({length:g.reels},()=>[0,1,2].map(()=>pick(g.sym)));
+const payOf=(g,id,n)=>{const s=g.sym.find(x=>x[0]===id);if(!s)return 0;const p=s[2][n-3];return p||0};
+const evalGrid=(g,grid)=>{
+ // returns wins in multiples of the TOTAL bet
+ const nl=g.lines.length,wins=[];let total=0;
+ g.lines.forEach((ln,li)=>{
+  const cells=ln.map((r,c)=>grid[c][r]);
+  let base=cells.find(x=>x!==g.wild);
+  if(base===g.scatter)return;
+  let best=0,bn=0,bs=null;
+  const tryS=s=>{let n=0,w=false;for(const x of cells){if(x===s||x===g.wild){n++;if(x===g.wild&&s!==g.wild)w=true}else break}
+   if(n>=3&&(g.reels>3||n===3)){let p=payOf(g,s,g.reels===3?3:n);if(w&&g.wmul)p*=g.wmul;if(p>best){best=p;bn=n;bs=s}}};
+  if(base)tryS(base);
+  if(g.wild)tryS(g.wild);
+  if(best){const m=best/nl;total+=m;wins.push({li,s:bs,n:bn,m,cells:ln.slice(0,bn).map((r,c)=>[c,r])})}
+ });
+ let sc=0,scCells=[],free=0;
+ if(g.scatter){grid.forEach((col,c)=>col.forEach((x,r)=>{if(x===g.scatter){sc++;scCells.push([c,r])}}));
+  if(sc>=3){const m=payOf(g,g.scatter,Math.min(5,sc));total+=m;free=FREE;wins.push({sc:true,s:g.scatter,n:sc,m,cells:scCells})}}
+ return {total,wins,free};
+};
+
+/* slot symbols, drawn in a -30..30 box */
+const WB=t=>`<rect x="-21" y="13" width="42" height="13" rx="3" fill="#141414"/><text y="23" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="${t.length>4?8.5:10}" fill="#f2c14e">${t}</text>`;
+const BB=`<rect x="-21" y="13" width="42" height="13" rx="3" fill="#d1213b"/><text y="23" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="10" fill="#fff">BONUS</text>`;
+const RYL=(t,c)=>`<text y="15" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="${t==='10'?34:44}" fill="${c}" stroke="#0007" stroke-width="2">${t}</text>`;
+const SY={
+ blank:'',
+ seven:'<text y="20" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="58" fill="#d1213b" stroke="#5a0010" stroke-width="2">7</text>',
+ bar:'<rect x="-27" y="-13" width="54" height="26" rx="4" fill="#1b1b1b"/><text y="7" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="18" fill="#fff">BAR</text>',
+ cherry:'<path d="M-9 6 Q-4 -12 6 -22 M10 8 Q8 -8 6 -22" stroke="#2e7d32" stroke-width="3" fill="none"/><path d="M6 -22 q12 -4 16 4 q-10 4 -16 -4z" fill="#43a047"/><circle cx="-10" cy="10" r="11" fill="#c4122c"/><circle cx="11" cy="12" r="11" fill="#e0243c"/><circle cx="-14" cy="6" r="3" fill="#ff9aa6"/><circle cx="7" cy="8" r="3" fill="#ff9aa6"/>',
+ bell:'<path d="M0 -24 C-14 -24 -16 -8 -17 4 C-18 12 -24 14 -24 18 L24 18 C24 14 18 12 17 4 C16 -8 14 -24 0 -24z" fill="#f2c14e"/><path d="M6 -22 C14 -18 15 -6 16 4 C17 12 22 14 22 17 L10 17 C12 4 12 -12 6 -22z" fill="#c8922c"/><circle cy="23" r="5" fill="#c8922c"/>',
+ dia:'<polygon points="-24,-8 -12,-20 12,-20 24,-8 0,24" fill="#2a9df4"/><polygon points="-24,-8 24,-8 0,24" fill="#1769b8"/><polygon points="-12,-20 0,-8 12,-20" fill="#9fd4ff"/><polygon points="-24,-8 -12,-20 0,-8" fill="#5cb8ff"/>',
+ lemon:'<ellipse rx="22" ry="16" fill="#ffd23f"/><circle cx="-21" r="4" fill="#ffd23f"/><circle cx="21" r="4" fill="#ffd23f"/><ellipse cx="6" cy="5" rx="14" ry="8" fill="#ecb800"/><ellipse cx="-8" cy="-6" rx="7" ry="3.5" fill="#fff6b0"/>',
+ orange:'<circle r="20" fill="#ff8c1a"/><circle cx="5" cy="5" r="14" fill="#f07400"/><circle cx="-7" cy="-7" r="5" fill="#ffc07a"/><path d="M0 -19 q6 -9 15 -6 q-5 8 -15 6z" fill="#2e9d4a"/>',
+ grape:'<path d="M0 -14 q2 -8 8 -12" stroke="#5a3a20" stroke-width="3" fill="none"/><path d="M4 -20 q10 -6 16 2 q-9 4 -16 -2z" fill="#43a047"/>'+[[-10,-6],[0,-6],[10,-6],[-5,3],[5,3],[0,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7.5" fill="#7b3fe4"/><circle cx="${x-2.5}" cy="${y-2.5}" r="2.2" fill="#c7a8ff"/>`).join(''),
+ melon:'<path d="M-26 -6 A26 26 0 0 0 26 -6Z" fill="#2e9d4a"/><path d="M-21 -6 A21 21 0 0 0 21 -6Z" fill="#ff4d5e"/><g fill="#1b1b1b"><ellipse cx="-9" cy="2" rx="1.8" ry="3"/><ellipse cx="0" cy="7" rx="1.8" ry="3"/><ellipse cx="9" cy="2" rx="1.8" ry="3"/></g>',
+ star:'<polygon points="0,-27 7,-10 25,-9 11,2 16,20 0,10 -16,20 -11,2 -25,-9 -7,-10" fill="#f2c14e" stroke="#b8862a" stroke-width="2"/>'+WB('WILD'),
+ r10:RYL('10','#2a9df4'),rB:RYL('B','#2e9d4a'),rD:RYL('D','#e5398f'),rK:RYL('K','#ff7a1a'),rA:RYL('A','#e8344b'),
+ ankh:'<g fill="none" stroke="#f2c14e" stroke-width="7" stroke-linecap="round"><ellipse cy="-14" rx="8" ry="10"/><path d="M0 -3V26M-15 4H15"/></g>',
+ eye:'<path d="M-26 0 Q0 -20 26 0 Q0 20 -26 0Z" fill="#fff"/><circle r="9" fill="#1f6fa0"/><circle r="4" fill="#141414"/><path d="M-27 0 Q0 -21 27 0" fill="none" stroke="#141414" stroke-width="3.5"/><path d="M-4 9 Q-6 18 -14 24" fill="none" stroke="#141414" stroke-width="3"/>',
+ scarab:'<g stroke="#0b5f5c" stroke-width="3"><path d="M-14 -4l-10 -6M-15 6h-11M-13 15l-9 7M14 -4l10 -6M15 6h11M13 15l9 7"/></g><ellipse cy="5" rx="15" ry="19" fill="#0f8c86"/><path d="M0 -12V24" stroke="#064e4b" stroke-width="2"/><circle cy="-17" r="7" fill="#0b6f6a"/><ellipse cx="-6" cy="0" rx="4" ry="8" fill="#6fe3d9" opacity=".6"/>',
+ sun:'<g fill="#f2c14e">'+[0,45,90,135,180,225,270,315].map(a=>`<rect x="-3" y="-28" width="6" height="10" rx="2" transform="rotate(${a} 0 -4)"/>`).join('')+'<circle cy="-4" r="15"/></g><circle cy="-4" r="9" fill="#ffe08a"/>'+WB('WILD'),
+ pyramid:'<path d="M0 -26 L27 14 H-27Z" fill="#e8b060"/><path d="M0 -26 L27 14 H5Z" fill="#b8762a"/><path d="M-9 -12 h12 M-16 0 h22" stroke="#a8651b" stroke-width="1.5"/>'+BB,
+ shell:'<path d="M0 22 L-25 -2 Q-22 -24 0 -25 Q22 -24 25 -2Z" fill="#ffb3a7"/><g stroke="#e0705f" stroke-width="2" fill="none"><path d="M0 22 L-16 -20M0 22 L-6 -24M0 22 L6 -24M0 22 L16 -20M0 22 L-23 -6M0 22 L23 -6"/></g><rect x="-6" y="18" width="12" height="7" rx="2" fill="#e0705f"/>',
+ starfish:'<path d="M0 -26 Q5 -9 24 -8 Q9 3 15 21 Q0 11 -15 21 Q-9 3 -24 -8 Q-5 -9 0 -26Z" fill="#ff6b4a"/><g fill="#ffc2a8"><circle cy="-12" r="2"/><circle cx="10" cy="-3" r="2"/><circle cx="-10" cy="-3" r="2"/><circle cx="6" cy="10" r="2"/><circle cx="-6" cy="10" r="2"/></g>',
+ fish:'<path d="M12 0 L27 -13 V13Z" fill="#e06a00"/><ellipse cx="-4" rx="19" ry="13" fill="#ff8c1a"/><path d="M-2 -12 Q3 0 -2 12" stroke="#fff" stroke-width="3.5" fill="none"/><circle cx="-14" cy="-3" r="3.2" fill="#141414"/>',
+ pearl:'<path d="M-25 6 Q0 28 25 6 Q0 16 -25 6Z" fill="#ffb3a7"/><circle cy="-6" r="14" fill="#ece8ff"/><circle cx="-5" cy="-11" r="4.5" fill="#fff"/>'+WB('WILD'),
+ chest:'<rect x="-23" y="-5" width="46" height="26" rx="3" fill="#8a4f24"/><path d="M-23 -5 Q0 -27 23 -5Z" fill="#a8651b"/><rect x="-23" y="-7" width="46" height="5" fill="#f2c14e"/><rect x="-4" y="-6" width="8" height="11" rx="1" fill="#f2c14e"/><circle cx="-10" cy="-14" r="3" fill="#f2c14e"/><circle cx="8" cy="-16" r="3" fill="#fff3c4"/>'+BB,
+ shoe:'<path d="M-15 22 V-2 A15 15 0 0 1 15 -2 V22" fill="none" stroke="#9aa3ab" stroke-width="10" stroke-linecap="round"/><g fill="#3a3f45"><circle cx="-15" cy="14" r="1.8"/><circle cx="-15" cy="2" r="1.8"/><circle cx="15" cy="14" r="1.8"/><circle cx="15" cy="2" r="1.8"/><circle cx="-8" cy="-13" r="1.8"/><circle cx="8" cy="-13" r="1.8"/></g>',
+ hat:'<ellipse cy="10" rx="28" ry="8" fill="#7a4a1e"/><path d="M-14 10 Q-17 -20 0 -14 Q17 -20 14 10Z" fill="#9a6a3a"/><rect x="-14" y="1" width="28" height="5" fill="#3a2418"/>',
+ nugget:'<polygon points="-20,4 -14,-14 2,-20 18,-10 22,8 8,20 -12,18" fill="#f2c14e"/><polygon points="2,-20 18,-10 22,8 8,20 4,0" fill="#c8922c"/><circle cx="-8" cy="-6" r="3" fill="#fff3c4"/>',
+ sheriff:'<polygon points="0,-25 6,-11 21,-12 12,0 21,12 6,11 0,25 -6,11 -21,12 -12,0 -21,-12 -6,-11" fill="#f2c14e" stroke="#b8862a" stroke-width="2"/><circle r="6" fill="#b8862a"/>'+WB('WILD'),
+ bag:'<path d="M-8 -18 L8 -18 L4 -9 Q23 -1 21 15 Q19 25 0 25 Q-19 25 -21 15 Q-23 -1 -4 -9Z" fill="#d2ae72"/><path d="M-9 -11 H9" stroke="#7a5200" stroke-width="3"/><text y="9" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="18" fill="#2e7d32">$</text>'+BB,
+ moon:'<path d="M8 -24 A25 25 0 1 0 8 24 A19 19 0 1 1 8 -24Z" fill="#fff3c4"/><circle cx="-12" cy="6" r="3" fill="#e8d9a0"/>',
+ planet:'<circle r="15" fill="#e5398f"/><circle cx="-5" cy="-5" r="4" fill="#ff8ac0"/><ellipse rx="27" ry="7" fill="none" stroke="#f2c14e" stroke-width="4" transform="rotate(-20)"/>',
+ rocket:'<path d="M-10 4 L-19 18 H-10Z M10 4 L19 18 H10Z" fill="#d1213b"/><path d="M-6 14 L0 28 L6 14Z" fill="#ff8c1a"/><path d="M0 -27 Q13 -12 10 14 H-10 Q-13 -12 0 -27Z" fill="#e8e1cf"/><path d="M0 -27 Q13 -12 10 14 H4 Q6 -12 0 -27Z" fill="#b9b2a0"/><circle cy="-6" r="5" fill="#2a9df4"/>',
+ comet:'<path d="M-27 -20 L9 -6 L3 6Z" fill="#7cc4ff" opacity=".75"/><circle cx="8" cy="0" r="11" fill="#f2f6ff"/><circle cx="5" cy="-3" r="3.5" fill="#fff"/>'+WB('WILD'),
+ ufo:'<path d="M-12 2 A12 12 0 0 1 12 2Z" fill="#7cfcc4"/><ellipse cy="5" rx="27" ry="9" fill="#9aa3ab"/><ellipse cy="3" rx="27" ry="5" fill="#c4cbd2"/><g fill="#f2c14e"><circle cx="-15" cy="7" r="2"/><circle cy="9" r="2"/><circle cx="15" cy="7" r="2"/></g>'+BB,
+ ruby:'<polygon points="-14,-20 14,-20 26,0 14,20 -14,20 -26,0" fill="#c4122c"/><polygon points="-8,-12 8,-12 14,0 8,12 -8,12 -14,0" fill="#ff5a6e"/><polygon points="-14,-20 14,-20 8,-12 -8,-12" fill="#ff8a98"/>',
+ emerald:'<polygon points="-10,-22 10,-22 22,-10 22,10 10,22 -10,22 -22,10 -22,-10" fill="#1d9a5a"/><rect x="-11" y="-11" width="22" height="22" fill="#4fd38a"/><polygon points="-10,-22 10,-22 11,-11 -11,-11" fill="#8af0b6"/>',
+ crown:'<path d="M-25 13 L-25 -13 L-12 1 L0 -20 L12 1 L25 -13 L25 13Z" fill="#f2c14e"/><path d="M0 -20 L12 1 L25 -13 L25 13 H6Z" fill="#d9a63a"/><rect x="-25" y="13" width="50" height="8" rx="2" fill="#c8922c"/><circle cy="-20" r="3.5" fill="#d1213b"/><circle cx="-25" cy="-13" r="3" fill="#2a9df4"/><circle cx="25" cy="-13" r="3" fill="#2a9df4"/>',
+ bigdia:'<polygon points="-25,-10 -13,-23 13,-23 25,-10 0,20" fill="#dff3ff"/><polygon points="-25,-10 25,-10 0,20" fill="#a8dcff"/><polygon points="-13,-23 0,-10 13,-23" fill="#fff"/>'+WB('WILD ×2')
+};
+const SN={seven:'Sieben',bar:'BAR',cherry:'Kirsche',bell:'Glocke',dia:'Diamant',lemon:'Zitrone',orange:'Orange',grape:'Trauben',melon:'Melone',star:'Stern',r10:'10',rB:'B',rD:'D',rK:'K',rA:'A',ankh:'Ankh',eye:'Auge',scarab:'Skarabäus',sun:'Sonne',pyramid:'Pyramide',shell:'Muschel',starfish:'Seestern',fish:'Fisch',pearl:'Perle',chest:'Schatztruhe',shoe:'Hufeisen',hat:'Hut',nugget:'Goldnugget',sheriff:'Sheriffstern',bag:'Geldsack',moon:'Mond',planet:'Planet',rocket:'Rakete',comet:'Komet',ufo:'UFO',ruby:'Rubin',emerald:'Smaragd',crown:'Krone',bigdia:'Riesendiamant'};
+const svgS=id=>`<svg viewBox="-30 -30 60 60" aria-hidden="true">${SY[id]}</svg>`;
+const nf=x=>x.toLocaleString('de-DE',{maximumFractionDigits:1});
+
+/* slot lobby and machine */
+let slotBusy=false,sg=null,sfree=0,sfBet=0,sfWin=0;
+const slotsHTML=()=>sg?slotGameHTML(sg):`<p class="sub">Such dir einen Automaten aus. Alle zahlen im Schnitt etwa 95 % der Einsätze zurück, wie echte Automaten.</p><div class="lobby">${SLOTS.map(g=>{
+ const top=g.sym.filter(s=>s[0]!=='blank'&&s[0]!==g.scatter).slice(-3).map(s=>svgS(s[0])).join('');
+ return `<button class="lcard" data-s="${g.id}" style="--c1:${g.col[0]};--c2:${g.col[1]};--c3:${g.col[2]}"><span class="lprev">${top}</span><b>${g.n}</b><small>${g.d}</small><span class="tags">${g.reels} Walzen · ${g.lines.length} ${g.lines.length>1?'Linien':'Linie'}${g.scatter?' · Freispiele':''}</span><span class="vol">Volatilität: ${['niedrig','mittel','hoch'][g.vol-1]}</span></button>`}).join('')}</div>`;
+const slotGameHTML=g=>{
+ const nl=g.lines.length;
+ const pays=g.sym.filter(s=>s[0]!=='blank').map(s=>{
+  const sc=s[0]===g.scatter,ps=s[2].map((p,i)=>`${g.reels===3?3:i+3}× ${nf(p)}`).join(' · ');
+  return `<div>${svgS(s[0])}<span><b>${SN[s[0]]}</b><small>${sc?`Irgendwo: ${ps} × Einsatz, dazu ${FREE} Freispiele`:s[0]===g.wild?`Ersetzt jedes Symbol${g.scatter?' außer Bonus':''}${g.wmul?', Gewinne ×'+g.wmul:''}. Eigene Reihe: ${ps}`:ps}</small></span></div>`}).join('');
+ return `<button class="btn ghost back" data-s="lobby">← Alle Slots</button>
+ <div class="slotm" style="--c1:${g.col[0]};--c2:${g.col[1]};--c3:${g.col[2]}"><div class="mq">${g.n}</div>
+  <div class="sgrid" style="grid-template-columns:repeat(${g.reels},minmax(0,1fr))">${Array.from({length:g.reels},(_,c)=>`<div class="scol">${[0,1,2].map(r=>`<div class="sc" id="c${c}${r}">${svgS(pick(g.sym))}</div>`).join('')}</div>`).join('')}${nl===1?'<div class="line"></div>':''}</div>
+  <div class="fsb" id="fsb" hidden></div>
+ </div>
+ <p id="gmsg" class="gmsg">${nl>1?`${nl} Gewinnlinien, von links nach rechts.`:'Drei gleiche auf der Linie gewinnen.'}</p>
+ <p class="swl" id="swl"></p>
  ${betBox()}<button class="btn go" id="sspin">Drehen</button>
- <h4>Gewinne</h4><div class="pay">${SW.map(s=>`<div>${sym('',s[0]).repeat(3)}<b>${s[2]}×</b></div>`).join('')}<div>${sym('','#sch').repeat(2)}<b>1,5×</b><small>zwei Kirschen</small></div></div>`;
+ <details class="ptab"><summary>Gewinntabelle</summary><p class="rule" style="text-align:left">${nl>1?`Gewinne gelten pro Linie, als Vielfaches des Linieneinsatzes (Einsatz ÷ ${nl}). Gezählt wird ab der ersten Walze links.`:'Gewinn als Vielfaches deines Einsatzes.'}${g.scatter?` Freispiele kosten nichts und zahlen doppelt.`:''}</p><div class="pay">${pays}</div></details>`;
+};
+const slotSpin=free=>{
+ if(slotBusy||!sg)return;
+ const g=sg;let bet;
+ if(free)bet=sfBet;else{bet=S.bet;if(bet>S.m){noMoney();return}S.m-=bet;S.gl+=bet;sfWin=0}
+ slotBusy=true;$('sspin').disabled=true;
+ document.querySelectorAll('#gbody .sc.hit').forEach(c=>c.classList.remove('hit'));
+ $('swl').textContent='';msg(free?'Freispiel …':'…');
+ const grid=spinGrid(g);let t=0;const stop=c=>RM()?1:6+c*3,end=stop(g.reels-1);
+ const iv=setInterval(()=>{t++;
+  for(let c=0;c<g.reels;c++){if(t>stop(c))continue;for(let r=0;r<3;r++){const el=$('c'+c+r);if(el)el.innerHTML=svgS(t===stop(c)?grid[c][r]:pick(g.sym))}}
+  if(t<end)return;clearInterval(iv);
+  const res=evalGrid(g,grid),win=res.total*bet*(free?FMUL:1);
+  S.m+=win;S.gw+=win;if(free){sfree--;sfWin+=win}
+  res.wins.forEach(w=>w.cells.forEach(([c,r])=>$('c'+c+r)?.classList.add('hit')));
+  $('swl').textContent=res.wins.slice(0,4).map(w=>w.sc?`${w.n}× ${SN[w.s]}: Freispiele!`:(g.lines.length>1?`Linie ${w.li+1}: `:'')+`${w.n}× ${SN[w.s]}`).join(' · ')+(res.wins.length>4?' · …':'');
+  if(res.free){sfree+=res.free;sfBet=bet}
+  let m=win?(win>=bet*20?'Großer Gewinn! ':'Gewinn: ')+eur(win):(free?'Freispiel ohne Gewinn.':'Kein Gewinn. Nochmal?');
+  if(res.free)m=`${res.free} Freispiele gewonnen!`+(win?' '+eur(win):'');
+  msg(m,win||res.free?'win':'');
+  const fb=$('fsb');
+  if(sfree>0){fb.hidden=false;fb.textContent=`Freispiele: noch ${sfree} · bisher ${eur(sfWin)} · Gewinne ×${FMUL}`;setTimeout(()=>{slotBusy=false;slotSpin(true)},RM()?400:1100);updBet();draw();return}
+  if(free){fb.hidden=false;fb.textContent=`Freispiele vorbei: insgesamt ${eur(sfWin)}`;msg('Freispiele gewonnen: '+eur(sfWin),sfWin?'win':'')}
+  slotBusy=false;$('sspin').disabled=false;updBet();draw();save();
+ },60);
+};
 $('gbody').addEventListener('click',e=>{
- if(e.target.closest('#sspin')){
-  if(slotBusy)return;const bet=S.bet;if(bet>S.m){noMoney();return}
-  S.m-=bet;slotBusy=true;$('sspin').disabled=true;msg('…');
-  const res=[roll(),roll(),roll()],rnd=()=>SW[Math.floor(Math.random()*5)][0];
-  let t=0;const end=RM()?1:20;
-  const iv=setInterval(()=>{t++;
-   for(let k=0;k<3;k++){if(t>8+k*6&&t<end)continue;const done=t>=8+k*6||t>=end;for(let j=0;j<3;j++)$('g'+k+j)?.setAttribute('href',done&&j===1?res[k]:rnd())}
-   if(t>=end){clearInterval(iv);
-    const ch=res.filter(x=>x==='#sch').length,three=res[0]===res[1]&&res[1]===res[2];
-    const mult=three?SW.find(s=>s[0]===res[0])[2]:ch===2?1.5:0,win=bet*mult;
-    S.m+=win;pay(bet,win);slotBusy=false;if($('sspin'))$('sspin').disabled=false;
-    msg(win?(three&&res[0]==='#s7'?'JACKPOT! ':'Gewonnen: ')+eur(win):'Leider nichts. Nochmal?',win?'win':'lose');
-    updBet();draw();
-   }},60);
- }
+ if(game!=='slots')return;
+ const s=e.target.closest('[data-s]');
+ if(s){if(slotBusy||sfree>0)return;sg=s.dataset.s==='lobby'?null:SLOTS.find(g=>g.id===s.dataset.s);$('gbody').innerHTML=slotsHTML();updBet();$('game').scrollTop=0;return}
+ if(e.target.closest('#sspin'))slotSpin(false);
 });
 
 /* blackjack */
@@ -891,6 +1040,7 @@ $('gbody').addEventListener('click',e=>{
 
 /* ---------- news for players: add a new entry at the top for every update ---------- */
 const NEWS=[
+ {v:'5.0',d:'22.12.2026',t:'Live-Gäste und Slot-Auswahl',i:['Dein Casino lebt: Gäste kommen, spielen an deinen Automaten und Tischen, jubeln bei Gewinnen und gehen wieder. Über ihren Köpfen siehst du, was deine Geräte gerade einbringen.','Unter dem Casino läuft ein Live-Ticker mit allem, was gerade passiert.','Slots: Statt einem Automaten wählst du jetzt aus 7 Spielen, zum Beispiel Fruchtfest, Pharaos Gold, Tiefsee-Schatz, Goldrausch, Sternenfahrt und Diamant-Rausch.','Viele davon haben 5 Walzen, 10 Gewinnlinien, Wild-Symbole und Freispiele mit doppeltem Gewinn. Jeder Automat hat eine eigene Gewinntabelle.']},
  {v:'4.0',d:'22.12.2026',t:'Poker und Würfeltisch',i:['Poker: Spiel Casino Hold’em gegen die Bank. Setz dein Ante, schau dir deine Karten und den Flop an und entscheide: mitgehen oder aussteigen. Ein Royal Flush zahlt das 100-Fache aufs Ante.','Würfeltisch: Craps mit Pass Line, Feld und Sieben. Triff deinen Punkt, bevor die 7 fällt.','Beide Spiele werden frei, sobald ein Poker-Tisch oder Würfeltisch in deinem Casino steht.']},
  {v:'3.1',d:'22.12.2026',t:'Teilen beim Blackjack',i:['Beim Blackjack kannst du jetzt teilen: Hast du zwei gleichwertige Karten, spielst du sie als zwei eigene Hände weiter, bis zu vier Hände.','Nach dem Teilen darfst du auch verdoppeln. Geteilte Asse bekommen je eine Karte.','Neu: diese Neuigkeiten. Nach jedem Update siehst du hier, was dazugekommen ist.']},
  {v:'3.0',d:'22.12.2026',t:'Selbst spielen',i:['Slots, Blackjack und Roulette kannst du jetzt selbst spielen, mit dem Geld aus deinem Casino.','Ein Spiel wird frei, sobald der passende Automat oder Tisch in deinem Casino steht.','In der Statistik siehst du, wie viel du eingesetzt hast und ob du im Plus bist.']},
@@ -903,6 +1053,66 @@ const drawNews=()=>{
  $('newsl').innerHTML=NEWS.map((x,j)=>`<details${j===0?' open':''}><summary><b>Version ${x.v}</b> · ${x.t} <span class="sub">· ${x.d}</span></summary><ul>${x.i.map(t=>'<li>'+t+'</li>').join('')}</ul></details>`).join('');
 };
 drawNews();
+
+/* ---------- guests playing live at the machines ---------- */
+const SPOTS={slot:[[60,104]],mega:[[60,104]],dice:[[30,104],[90,104]],roul:[[30,104],[90,104]],bj:[[26,104],[60,108],[94,104]],poker:[[28,104],[92,104]],bar:[[34,104],[86,104]],show:[[24,106],[60,108],[96,106]]};
+const SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'],HAIR=['#2a1a10','#5a3a20','#c8922c','#141414','#b0b0b0','#a0302a'],TOPS=['#2a7de1','#e5398f','#f2f2f2','#141414','#ff7a1a','#7b3fe4','#2e9d4a','#c4122c','#f2c14e'];
+const EV={slot:['Drei Kirschen, ein Gast jubelt!','Ein Gast zieht am Hebel.','Ein Gast wirft Münzen nach.'],mega:['Der Riesen-Jackpot blinkt, alle schauen hin.','Ein Gast hofft auf drei Siebener.'],dice:['Ein Gast würfelt eine 7!','Lauter Jubel, der Punkt ist getroffen.'],roul:['Ein Gast setzt alles auf Rot.','Die Kugel fällt auf die 17, ein Gast jubelt.','Rien ne va plus!'],bj:['Ein Gast hat 21!','Ein Gast verdoppelt mutig.','Die Bank überkauft sich, Jubel am Tisch.'],poker:['Ein Gast geht All-in.','Full House! Am Tisch wird gejubelt.','Ein Gast blufft mit einer Sieben.'],bar:['Ein Gast bestellt einen Cocktail.','An der Bar wird angestoßen.'],show:['Applaus für die Abendshow!','Die Show beginnt, alle klatschen.']};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const NPC={};let feed='Die Türen sind offen.';
+const guestSVG=(g,x,y)=>{
+ const hair=g.st===2?`<rect x="-11" y="-44" width="22" height="3.5" rx="1.7" fill="#3a2418"/><rect x="-6.5" y="-51" width="13" height="8" rx="2.5" fill="#3a2418"/>`:'';
+ return `<g transform="translate(${x} ${y})"><ellipse rx="10" ry="3" fill="#0006"/><g class="npc${g.cheer?' cheer':''}" style="animation-delay:${g.ph}s">
+ <rect x="-6" y="-14" width="5" height="14" rx="2" fill="#2a2a35"/><rect x="1" y="-14" width="5" height="14" rx="2" fill="#2a2a35"/>
+ ${g.st===1?`<rect x="-8" y="-38" width="16" height="17" rx="6" fill="${g.h}"/>`:''}
+ <rect x="-13" y="-29" width="5" height="15" rx="2.5" fill="${g.t}"/><rect x="8" y="-29" width="5" height="15" rx="2.5" fill="${g.t}"/>
+ <rect x="-9" y="-31" width="18" height="19" rx="6" fill="${g.t}"/><rect x="2" y="-31" width="7" height="19" rx="3" fill="#0002"/>
+ <circle cx="-7.5" cy="-37" r="2" fill="${g.s}"/><circle cx="7.5" cy="-37" r="2" fill="${g.s}"/>
+ <circle cy="-37" r="7" fill="${g.st===2?g.s:g.h}"/>${g.st===2?'':`<path d="M-5 -42 a6 4 0 0 1 6 -1" stroke="#fff3" stroke-width="1.5" fill="none"/>`}${hair}
+ </g></g>`;
+};
+const casinoNpcs=()=>NPC[S.cur]||(NPC[S.cur]={});
+const drawNpcs=()=>{
+ const el=$('npcs');if(!el)return;
+ const c=cur(),N=NPC[S.cur]||{};let s='',n=0;
+ c.g.forEach((it,i)=>{
+  if(!it||i>=c.lv*COLS){delete N[i];return}
+  const sp=SPOTS[it.t],arr=N[i];if(!arr)return;
+  const x=X0+(i%COLS)*TW,y=WALL+10+Math.floor(i/COLS)*TH;
+  arr.forEach((g,k)=>{if(g&&sp[k]){s+=guestSVG(g,x+sp[k][0],y+sp[k][1]);n++}});
+ });
+ el.innerHTML=s;
+ const lv=$('livec');if(lv)lv.textContent=n===1?'1 Gast':n+' Gäste';
+ const fd=$('feed');if(fd)fd.textContent=feed;
+};
+const fxPop=(x,y,txt)=>{
+ const fx=$('fx');if(!fx)return;
+ const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+ t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('class','earn');t.setAttribute('text-anchor','middle');t.textContent=txt;
+ fx.append(t);setTimeout(()=>t.remove(),1600);
+};
+const npcTick=(first)=>{
+ if(document.hidden||game)return;
+ first=first||!NPC[S.cur];
+ const c=cur(),N=casinoNpcs(),ci=S.cur,busy=.45+.45*Math.min(1,c.lv/MAXLV),occ=[];
+ c.g.forEach((it,i)=>{
+  if(!it||i>=c.lv*COLS)return;
+  const sp=SPOTS[it.t],arr=N[i]||(N[i]=sp.map(()=>null));
+  arr.forEach((g,k)=>{
+   if(g){g.cheer=false;if(Math.random()<.07)arr[k]=null}
+   else if(Math.random()<(first?busy:.25*busy)){arr[k]={s:rnd(SKIN),h:rnd(HAIR),t:rnd(TOPS),st:Math.floor(Math.random()*3),ph:-(Math.random()*1.6).toFixed(2)}}
+   if(arr[k])occ.push([i,k,it]);
+  });
+ });
+ if(occ.length&&Math.random()<.35){const[i,k,it]=rnd(occ);N[i][k].cheer=true;feed=T[it.t].n+': '+rnd(EV[it.t])}
+ drawNpcs();
+ // show what the busiest machines earn right now
+ for(let j=0;j<Math.min(2,occ.length);j++){
+  const[i,k,it]=rnd(occ),sp=SPOTS[it.t][k];
+  const v=itemRate(ci,it)*lvBonus(c.lv)*buffX()*3;
+  fxPop(X0+(i%COLS)*TW+sp[0],WALL+10+Math.floor(i/COLS)*TH+sp[1]-52,'+'+eur(v));
+ }
+};
 
 /* ---------- loop ---------- */
 let last=performance.now(),saveT=0;
@@ -931,6 +1141,7 @@ const start=data=>{
  else if(o&&away>60){const v=cps()*away*.5;if(v>0){earn(v);ask('Willkommen zurück','Während du weg warst ('+Math.floor(away/3600)+' h '+Math.floor(away%3600/60)+' min), haben deine Casinos '+eur(v)+' eingenommen.',null)}}
  S.t=Date.now();draw(true);
  setInterval(tick,100);
+ setInterval(npcTick,3000);
  window.claude?.hot?.snapshot?.(()=>({S:{...S,t:Date.now()},sel}));
 };
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
