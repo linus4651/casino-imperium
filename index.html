@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casino-Imperium</title>
-<meta name="claude:search" content="Ein Idle-Spiel, in dem man sein eigenes Casino sieht und aufbaut: Spielautomaten und Tische auf freie Plätze stellen, einzeln verbessern, das Casino vom Hinterzimmer zum Mega-Resort ausbauen und weitere Städte als Standorte kaufen. Gäste spielen live an den Geräten. Zehn Slot-Automaten mit Freispielen, dazu Würfeltisch, Roulette, Blackjack und Poker zum Selbstspielen. Casino-Saal in 3D-Optik, jede Stadt mit eigenem Stil, Farben und Leuchtschild. Ähnlich wie Tycoon- oder Clicker-Spiele.">
+<meta name="claude:search" content="Ein Idle-Spiel, in dem man sein eigenes Casino sieht und aufbaut: Spielautomaten und Tische auf freie Plätze stellen, einzeln verbessern, das Casino vom Hinterzimmer zum Mega-Resort ausbauen und weitere Städte als Standorte kaufen. Gäste spielen live an den Geräten. Zwölf Slot-Automaten mit Freispielen und Turm-Spielen mit Risikoleiter, dazu Würfeltisch, Roulette, Blackjack und Poker zum Selbstspielen. Casino-Saal in 3D-Optik, jede Stadt mit eigenem Stil, Farben und Leuchtschild. Ähnlich wie Tycoon- oder Clicker-Spiele.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Limelight&family=Monoton&family=Pacifico&family=Rye&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
@@ -169,6 +169,26 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 .btn.buy{display:block;margin:12px auto 0;background:linear-gradient(135deg,#7b3fe4,#e5398f);color:#fff;border:none;box-shadow:0 4px 14px #e5398f55}
 .btn.buy b{margin-left:6px}
 .btn.buy:disabled{opacity:.45;box-shadow:none}
+.twrap{display:flex;gap:8px;align-items:stretch}.twrap .sgrid{flex:1;min-width:0}
+.tower{width:clamp(48px,12vw,64px);flex:none;display:flex;flex-direction:column;gap:4px;background:#0007;border-radius:12px;padding:6px;text-align:center;color:#fff3c4;font-weight:800}
+.tower b{font-size:12px;letter-spacing:1px}
+.tower span{flex:1;display:grid;place-items:center;border-radius:8px;background:#ffffff14;font-size:15px}
+.tower span.on{background:var(--gold);color:#2a1a00;box-shadow:0 0 12px #f2c14e}
+.tower span.done{background:#f2c14e44}
+.tower.mt .floors{flex:1;display:flex;flex-direction:column;gap:2px}
+.tower.mt .floors i{flex:1;border-radius:3px;background:#ffffff14;min-height:3px}
+.tower.mt .floors i.on{background:linear-gradient(90deg,#19d3c4,#7ff7ee);box-shadow:0 0 6px #19d3c4}
+.tower .tcnt,.tower .tcap{flex:none;background:none;font-size:13px}
+.tower .tcap svg{width:34px;height:34px}
+.risk{max-width:520px;margin:10px auto 0;background:#0b2a1c;border:2px solid var(--gold2);border-radius:16px;padding:12px}
+.rlad{display:flex;flex-direction:column;gap:3px;margin-top:10px}
+.rlad span{text-align:center;padding:2px 6px;border-radius:7px;background:#ffffff10;font-weight:700;font-size:14px}
+.rlad span.on{background:var(--gold);color:#2a1a00}
+.rlad span.done{background:#f2c14e33}
+.rlad span.zero{background:#5a0f1c;color:#ffd0d6}
+.rlad span.blink{background:#fff3c4;color:#2a1a00;box-shadow:0 0 14px #fff3c4}
+.rbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.risk .sub{text-align:center;margin:8px 0 0}
 .fsb{margin-top:10px;text-align:center;font-weight:800;color:#fff3c4;background:#0007;border-radius:10px;padding:6px}
 .swl{text-align:center;color:var(--dim);min-height:1.5em;margin:0}
 .back{margin-bottom:12px;min-height:44px}
@@ -367,7 +387,7 @@ const CITIES=[
 const SYM=['#s7','#sbar','#sch','#sbell','#sdia'];
 
 const newCasino=()=>({lv:1,closed:false,g:Array(MAXLV*COLS).fill(null)});
-const fresh=()=>({m:0,all:0,clicks:0,jack:0,golds:0,ups:0,gw:0,gl:0,bet:10,bjs:null,pk:null,cr:null,crm:'',crc:'',seen:'',cur:0,L:[newCasino()],t:Date.now(),bx:1,bu:0,start:Date.now()});
+const fresh=()=>({m:0,all:0,clicks:0,jack:0,golds:0,ups:0,gw:0,gl:0,bet:10,bjs:null,pk:null,cr:null,crm:'',crc:'',seen:'',tw:{},cur:0,L:[newCasino()],t:Date.now(),bx:1,bu:0,start:Date.now()});
 let S=fresh();
 let sel=null; // null = overview, number = tile index
 
@@ -735,6 +755,7 @@ const load=o=>{
   if(hs.length&&hs.length<=4&&hs.every(h=>ok(h.c)&&h.bet>0))k.bjs={h:hs.map(h=>({c:h.c,bet:+h.bet,ace:!!h.ace,r:h.r?String(h.r):''})),d:b.d,i:Math.min(hs.length-1,Math.max(0,b.i|0)),st:b.st==='play'?'play':'done',msg:String(b.msg||''),c:String(b.c||'')};
  }
  if(typeof o.seen==='string')k.seen=o.seen;
+ if(o.tw&&typeof o.tw==='object')for(const id in o.tw)if(SLOTS.some(g=>g.id===id))k.tw[id]=Math.max(0,o.tw[id]|0);
  const P=o.pk;if(P&&ok(P.p)&&P.p.length===2&&ok(P.d)&&P.d.length===2&&ok(P.b)&&P.b.length===5&&P.a>0)k.pk={p:P.p,d:P.d,b:P.b,a:+P.a,st:P.st==='call'?'call':'done',msg:String(P.msg||''),c:String(P.c||'')};
  const C=o.cr;if(C&&C.bet>0&&[0,4,5,6,8,9,10].includes(C.pt))k.cr={pt:C.pt,bet:+C.bet};
  if(typeof o.crm==='string')k.crm=o.crm;if(['win','lose',''].includes(o.crc))k.crc=o.crc;
@@ -770,7 +791,7 @@ const openGame=g=>{
  if(g==='roul')rlBoardUpd();
  $('game').hidden=false;document.body.style.overflow='hidden';updBet();$('gclose').focus();
 };
-const closeGame=()=>{if(rl.spin||slotBusy||crBusy||sfree>0)return;autoN=0;game=null;$('game').hidden=true;document.body.style.overflow='';render()};
+const closeGame=()=>{if(rl.spin||slotBusy||crBusy||sfree>0||riskBusy)return;if(riskAmt>0)collectRisk();autoN=0;game=null;$('game').hidden=true;document.body.style.overflow='';render()};
 $('gclose').addEventListener('click',closeGame);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&game&&$('modal').style.display!=='flex')closeGame()});
 
@@ -817,8 +838,12 @@ const SLOTS=[
  {id:'basdard',buy:17.5,n:'Le Basdard',kind:'heist',d:'Ein Meisterdieb in Paris. Gewinnfelder werden golden, der Tresor macht aus Gold Münzen. Vier Steckbriefe bringen Freispiele.',vol:3,reels:6,rows:5,scatter:'wanted',vault:'tresor',fmul:1,tags:'6×5 Felder · Gewinne überall · Kaskaden · Freispiele',
   sym:[['pik',8,[.6,1.6,4.5]],['herz',8,[.6,1.6,4.5]],['karo',8,[.8,2.2,5.5]],['kreuz',8,[.8,2.2,5.5]],['ring',7,[1.3,4.5,11]],['goldbar',6,[2.2,5.5,16]],['mask',5,[3.3,9,27]],['dieb',4,[5.5,22,55]],['tresor',.1,[]],['wanted',1.45,[3,10,50]]],
   coins:[[.1,30],[.25,25],[.5,18],[1,12],[2.5,8],[5,4],[10,2],[25,1]],col:['#1d3b8a','#d1213b','#0b1230']},
- {id:'drache',buy:65.5,n:'Drachenhort',kind:'ways',nw:1,d:'Jede Walze zeigt 2 bis 7 Symbole, das ergibt bis zu 117.649 Gewinnwege. Kaskaden, und in den Freispielen steigt der Multiplikator immer weiter.',vol:3,reels:6,hmin:2,hmax:7,wild:'feuer',scatter:'hort',fmul:1,free:12,tags:'6 Walzen · bis zu 117.649 Wege · Kaskaden · Freispiele',
-  sym:[...RY([9,9,8,8,7],[[.02,.04,.09,.18],[.02,.04,.09,.18],[.025,.05,.1,.22],[.035,.07,.13,.26],[.035,.07,.18,.35]]),['kelch',5,[.045,.09,.22,.45]],['schwert',4,[.05,.1,.35,.65]],['ei',3,[.07,.18,.45,.9]],['drache',2,[.1,.22,.65,1.3]],['feuer',.8,[]],['hort',1.11,[2,5,10]]],col:['#8e1b1b','#f2a33a','#1a0606']}
+ {id:'drache',buy:65.5,n:'Drachenhort',kind:'ways',d:'Jede Walze zeigt 2 bis 7 Symbole, das ergibt bis zu 117.649 Gewinnwege. Kaskaden, und in den Freispielen steigt der Multiplikator immer weiter.',vol:3,reels:6,hmin:2,hmax:7,wild:'feuer',scatter:'hort',fmul:1,free:12,tags:'6 Walzen · bis zu 117.649 Wege · Kaskaden · Freispiele',
+  sym:[...RY([9,9,8,8,7],[[.02,.04,.09,.18],[.02,.04,.09,.18],[.025,.05,.1,.22],[.035,.07,.13,.26],[.035,.07,.18,.35]]),['kelch',5,[.045,.09,.22,.45]],['schwert',4,[.05,.1,.35,.65]],['ei',3,[.07,.18,.45,.9]],['drache',2,[.1,.22,.65,1.3]],['feuer',.8,[]],['hort',1.11,[2,5,10]]],col:['#8e1b1b','#f2a33a','#1a0606']},
+ {id:'gipfel',n:'Gipfelstürmer',kind:'streak',nw:1,d:'Turm-Spiel: Jeder Gewinn in Folge klettert eine Stufe höher, bis ×10. Gewinne kannst du auf der Risikoleiter verdoppeln.',vol:2,reels:3,lines:L3,tower:[1,2,3,5,10],tags:'3 Walzen · 5 Linien · Gewinn-Turm · Risikoleiter',
+  sym:[['cherry',8,[11]],['lemon',7,[17]],['orange',5,[28]],['grape',4,[44]],['bell',3,[66]],['bar',2,[130]],['seven',1,[280]]],col:['#2a6fb8','#e8f4ff','#0b2440']},
+ {id:'zauber',n:'Zauberturm',kind:'meter',nw:1,d:'Turm-Spiel: Jede Zauberkugel baut ein Stockwerk. Ist der Turm fertig, gibt es 10 Sonderspiele mit dreifachem Gewinn. Gewinne kannst du riskieren.',vol:2,reels:5,lines:L5,meter:'orb',need:28,free:10,fmul:3,tags:'5 Walzen · 10 Linien · Turm · Sonderspiele · Risikoleiter',
+  sym:[['cherry',9,[10,30,80]],['lemon',9,[10,30,80]],['orange',8,[16,40,120]],['grape',6,[20,60,200]],['melon',5,[30,80,300]],['bell',3,[40,160,600]],['seven',2,[80,300,1500]],['orb',1.5,[]]],col:['#3a1f7a','#19d3c4','#0e0628']}
 ];
 const FREE=10,FMUL=2;
 const pick=sm=>{let t=0;for(const s of sm)t+=s[1];let r=Math.random()*t;for(const s of sm)if((r-=s[1])<0)return s[0];return sm[0][0]};
@@ -874,6 +899,8 @@ const waysPlay=(g,st,grow)=>{
  let free=0;if(sc>=4){const m=payOf(g,g.scatter,Math.min(6,sc)-1);total+=m;free=g.free+Math.min(4,sc-4)*2;wins.push({sc:true,s:g.scatter,n:sc,m})}
  return {total,steps,wins,free};
 };
+// tower games: meter games play their special games without the meter symbol
+const noMeter=g=>g._nm||(g._nm={...g,sym:g.sym.filter(s=>s[0]!==g.meter)});
 // heist slot: pay anywhere (8+), tumbles, winning cells turn gold, a vault turns gold into coins
 const heistPlay=(g,gold)=>{
  const R=ROWS(g),steps=[],wins=[];let grid=spinGrid(g),total=0;
@@ -957,14 +984,15 @@ const SY={
  drache:'<path d="M-26 8 Q-24 -16 -2 -20 L6 -30 L8 -19 Q22 -16 26 -2 L18 0 L24 8 Q12 10 6 4 Q0 18 -10 22 Q-6 12 -12 8Z" fill="#c4122c"/><path d="M-2 -20 L-10 -30 L-6 -18Z" fill="#8e0f22"/><circle cx="10" cy="-8" r="3.5" fill="#ffd23f"/><circle cx="11" cy="-8" r="1.5" fill="#141414"/><path d="M14 2 L18 6 M10 3 L13 7" stroke="#fff" stroke-width="2"/><path d="M-20 4 Q-14 -2 -8 4 Q-2 -2 4 4" stroke="#ff8a98" stroke-width="2" fill="none"/>',
  feuer:'<path d="M0 -28 Q16 -12 12 2 Q20 -2 18 -10 Q28 6 16 14 H-16 Q-28 4 -16 -12 Q-16 0 -8 2 Q-14 -14 0 -28Z" fill="#ff5a1f"/><path d="M0 -12 Q9 -2 6 8 H-6 Q-9 -2 0 -12Z" fill="#ffd23f"/>'+WB('WILD'),
  hort:'<ellipse cy="10" rx="26" ry="8" fill="#b8862a"/><path d="M-24 10 Q-18 -14 0 -16 Q18 -14 24 10Z" fill="#f2c14e"/><g fill="#ffe08a" stroke="#b8862a" stroke-width="1"><circle cx="-10" cy="-4" r="5"/><circle cx="6" cy="-8" r="5"/><circle cx="12" cy="2" r="5"/><circle cx="-2" cy="4" r="5"/></g><path d="M-6 -22 L-2 -28 L2 -22Z" fill="#bfe9ff"/>'+BB,
+ orb:'<ellipse cy="24" rx="16" ry="4" fill="#0006"/><path d="M-12 24 L-8 14 H8 L12 24Z" fill="#c8922c"/><circle cy="-2" r="20" fill="#3a1f7a"/><circle cy="-2" r="20" fill="url(#orbg)"/><circle cx="-7" cy="-10" r="6" fill="#fff" opacity=".45"/><path d="M-6 0 L0 -12 L6 0 L0 8Z" fill="#fff3c4" opacity=".85"/><defs><radialGradient id="orbg" cx=".4" cy=".35"><stop offset="0" stop-color="#7ff7ee"/><stop offset=".6" stop-color="#19d3c4" stop-opacity=".6"/><stop offset="1" stop-color="#3a1f7a" stop-opacity="0"/></radialGradient></defs>',
 };
-const SN={seven:'Sieben',bar:'BAR',cherry:'Kirsche',bell:'Glocke',dia:'Diamant',lemon:'Zitrone',orange:'Orange',grape:'Trauben',melon:'Melone',star:'Stern',r10:'10',rB:'B',rD:'D',rK:'K',rA:'A',ankh:'Ankh',eye:'Auge',scarab:'Skarabäus',sun:'Sonne',pyramid:'Pyramide',shell:'Muschel',starfish:'Seestern',fish:'Fisch',pearl:'Perle',chest:'Schatztruhe',shoe:'Hufeisen',hat:'Hut',nugget:'Goldnugget',sheriff:'Sheriffstern',bag:'Geldsack',moon:'Mond',planet:'Planet',rocket:'Rakete',comet:'Komet',ufo:'UFO',ruby:'Rubin',emerald:'Smaragd',crown:'Krone',bigdia:'Riesendiamant',book:'Zauberbuch',kerze:'Kerze',trank:'Zaubertrank',rabe:'Rabe',zorn:'Zorn-Magier',pik:'Pik',herz:'Herz',karo:'Karo',kreuz:'Kreuz',ring:'Diamantring',goldbar:'Goldbarren',mask:'Maske',dieb:'Meisterdieb',tresor:'Tresor',wanted:'Steckbrief',kelch:'Goldkelch',schwert:'Schwert',ei:'Drachenei',drache:'Drache',feuer:'Drachenfeuer',hort:'Goldhort'};
+const SN={seven:'Sieben',bar:'BAR',cherry:'Kirsche',bell:'Glocke',dia:'Diamant',lemon:'Zitrone',orange:'Orange',grape:'Trauben',melon:'Melone',star:'Stern',r10:'10',rB:'B',rD:'D',rK:'K',rA:'A',ankh:'Ankh',eye:'Auge',scarab:'Skarabäus',sun:'Sonne',pyramid:'Pyramide',shell:'Muschel',starfish:'Seestern',fish:'Fisch',pearl:'Perle',chest:'Schatztruhe',shoe:'Hufeisen',hat:'Hut',nugget:'Goldnugget',sheriff:'Sheriffstern',bag:'Geldsack',moon:'Mond',planet:'Planet',rocket:'Rakete',comet:'Komet',ufo:'UFO',ruby:'Rubin',emerald:'Smaragd',crown:'Krone',bigdia:'Riesendiamant',book:'Zauberbuch',kerze:'Kerze',trank:'Zaubertrank',rabe:'Rabe',zorn:'Zorn-Magier',pik:'Pik',herz:'Herz',karo:'Karo',kreuz:'Kreuz',ring:'Diamantring',goldbar:'Goldbarren',mask:'Maske',dieb:'Meisterdieb',tresor:'Tresor',wanted:'Steckbrief',kelch:'Goldkelch',schwert:'Schwert',ei:'Drachenei',drache:'Drache',feuer:'Drachenfeuer',hort:'Goldhort',orb:'Zauberkugel'};
 const svgS=id=>`<svg viewBox="-30 -30 60 60" aria-hidden="true">${SY[id]}</svg>`;
 const nf=x=>x.toLocaleString('de-DE',{maximumFractionDigits:1});
 
 /* slot lobby and machine */
 let slotBusy=false,sg=null,sfree=0,sfBet=0,sfWin=0,bSp=null,hGold=new Set();
-const PREV={zorn:['zorn','book','rabe'],basdard:['dieb','tresor','ring'],drache:['drache','feuer','hort']};
+const PREV={zorn:['zorn','book','rabe'],basdard:['dieb','tresor','ring'],drache:['drache','feuer','hort'],gipfel:['seven','bar','bell'],zauber:['orb','seven','bell']};
 const nf3=x=>x.toLocaleString('de-DE',{maximumFractionDigits:3});
 let wSt={mult:1};
 const colHTML=(c,col)=>col.map((id,r)=>`<div class="sc" id="c${c}${r}">${svgS(id)}</div>`).join('');
@@ -990,21 +1018,26 @@ const slotGameHTML=g=>{
  } else {
   pays=g.sym.filter(s=>s[0]!=='blank').map(s=>{
    const ps=s[2].map((p,i)=>`${g.reels===3?3:i+3}× ${nf(p)}`).join(' · ');
+   if(s[0]===g.meter)return payRow(s[0],'Zählt nicht als Gewinn, baut aber ein Stockwerk am Turm.');
    if(g.kind==='book'&&s[0]===g.scatter)return payRow(s[0],`Wild und Bonus: ersetzt jedes Symbol. Irgendwo: ${ps} × Einsatz, dazu ${FREE} Freispiele`);
    return payRow(s[0],s[0]===g.scatter?`Irgendwo: ${ps} × Einsatz, dazu ${FREE} Freispiele`:s[0]===g.wild?`Ersetzt jedes Symbol${g.scatter?' außer Bonus':''}${g.wmul?', Gewinne ×'+g.wmul:''}. Eigene Reihe: ${ps}`:ps)}).join('');
   rule=(nl>1?`Gewinne gelten pro Linie, als Vielfaches des Linieneinsatzes (Einsatz ÷ ${nl}). Gezählt wird ab der ersten Walze links.`:'Gewinn als Vielfaches deines Einsatzes.')
+   +(g.kind==='streak'?' Gewinnst du mehrmals hintereinander, klettert der Turm: Der zweite Gewinn in Folge zählt doppelt, dann ×3, ×5 und ×10. Ein Dreh ohne Gewinn schickt dich wieder nach unten.':'')
+   +(g.kind==='meter'?` Jede Zauberkugel baut ein Stockwerk am Turm. Bei ${g.need} Stockwerken gibt es ${g.free} Sonderspiele, in denen alle Gewinne ${g.fmul}-fach zählen. Der Turm bleibt gespeichert, auch wenn du gehst.`:'')
+   +(isTower(g)?' Nach jedem Gewinn kannst du ihn auf der Risikoleiter verdoppeln (50 %), die Hälfte sichern oder ihn nehmen. Drehen nimmt den Gewinn automatisch, beim Auto-Spin wird immer genommen.':'')
    +(g.kind==='book'?' In den Freispielen wird ein zufälliges Symbol zum Spezialsymbol. Landet es auf mindestens 3 Walzen, füllt es diese Walzen ganz aus und zahlt auf allen Linien, auch wenn die Walzen nicht nebeneinander liegen.':g.scatter?' Freispiele kosten nichts und zahlen doppelt.':'');
-  intro=nl>1?`${nl} Gewinnlinien, von links nach rechts.`:'Drei gleiche auf der Linie gewinnen.';
+  intro=g.kind==='streak'?'Gewinne in Folge lassen den Turm wachsen.':g.kind==='meter'?'Sammle Zauberkugeln für den Turm.':nl>1?`${nl} Gewinnlinien, von links nach rechts.`:'Drei gleiche auf der Linie gewinnen.';
  }
  const wg=g.kind==='ways'?waysGrid(g):null;
  return `<button class="btn ghost back" data-s="lobby">← Alle Slots</button>
  <div class="slotm${g.kind==='heist'?' wide':g.kind==='ways'?' wide ways':''}" style="--c1:${g.col[0]};--c2:${g.col[1]};--c3:${g.col[2]}"><div class="mq">${g.n}</div>
-  <div class="sgrid" style="grid-template-columns:repeat(${g.reels},minmax(0,1fr))">${wg?wg.map((col,c)=>`<div class="scol" id="r${c}">${colHTML(c,col)}</div>`).join(''):Array.from({length:g.reels},(_,c)=>`<div class="scol">${Array.from({length:R},(_,r)=>`<div class="sc" id="c${c}${r}">${svgS(pick(g.sym))}</div>`).join('')}</div>`).join('')}${nl===1?'<div class="line"></div>':''}</div>
+  ${isTower(g)?'<div class="twrap">':''}<div class="sgrid" style="grid-template-columns:repeat(${g.reels},minmax(0,1fr))">${wg?wg.map((col,c)=>`<div class="scol" id="r${c}">${colHTML(c,col)}</div>`).join(''):Array.from({length:g.reels},(_,c)=>`<div class="scol">${Array.from({length:R},(_,r)=>`<div class="sc" id="c${c}${r}">${svgS(pick(g.sym))}</div>`).join('')}</div>`).join('')}${nl===1?'<div class="line"></div>':''}</div>${isTower(g)?towerHTML(g)+'</div>':''}
   ${wg?`<div class="wways" id="wways">${waysCount(wg).toLocaleString('de-DE')} Wege</div>`:''}
   <div class="fsb" id="fsb" hidden></div>
  </div>
  <p id="gmsg" class="gmsg">${intro}</p>
  <p class="swl" id="swl"></p>
+ <div id="riskbox"></div>
  ${betBox()}<button class="btn go" id="sspin">Drehen</button>
  <div class="sauto" id="sauto"></div>
  ${g.buy?`<button class="btn buy" id="sbuy" data-buy="1"></button>`:''}
@@ -1013,8 +1046,42 @@ const slotGameHTML=g=>{
 const sleep=ms=>new Promise(r=>setTimeout(r,RM()?Math.min(ms,120):ms));
 const cellEl=(c,r)=>$('c'+c+r);
 const showGrid=(g,grid)=>grid.forEach((col,c)=>col.forEach((id,r)=>{const el=cellEl(c,r);if(el)el.innerHTML=svgS(id)}));
-const fsbHTML=g=>g.kind==='ways'?`Multiplikator ×${wSt.mult}`:g.kind==='book'?`Spezialsymbol ${svgS(bSp)} ${SN[bSp]}`:g.kind==='heist'?`Goldfelder: ${hGold.size}`:`Gewinne ×${FMUL}`;
-let autoN=0;
+const fsbHTML=g=>g.kind==='meter'?`Gewinne ×${g.fmul}`:g.kind==='ways'?`Multiplikator ×${wSt.mult}`:g.kind==='book'?`Spezialsymbol ${svgS(bSp)} ${SN[bSp]}`:g.kind==='heist'?`Goldfelder: ${hGold.size}`:`Gewinne ×${FMUL}`;
+let autoN=0,tLv=0,riskAmt=0,riskK=0,riskBusy=false;
+const RMAX=6;
+const isTower=g=>g&&(g.kind==='streak'||g.kind==='meter');
+const fsW=g=>g.kind==='meter'?'Sonderspiele':'Freispiele';
+const towerHTML=g=>{
+ if(g.kind==='streak')return `<div class="tower" id="tower"><b>Turm</b>${g.tower.map((m,i)=>`<span data-t="${i}" class="${i===tLv?'on':i<tLv?'done':''}">×${m}</span>`).reverse().join('')}</div>`;
+ const f=Math.min(g.need,S.tw[g.id]||0);
+ return `<div class="tower mt" id="tower"><b>Turm</b><span class="tcnt">${f}/${g.need}</span><div class="floors">${Array.from({length:g.need},(_,i)=>`<i class="${g.need-1-i<f?'on':''}"></i>`).join('')}</div><span class="tcap">${svgS('orb')}</span></div>`;
+};
+const updTower=g=>{const t=$('tower');if(t&&isTower(g))t.outerHTML=towerHTML(g)};
+const riskHTML=()=>{
+ const base=riskAmt/2**riskK;
+ return `<div class="risk" id="risk"><div class="rbtn"><button class="btn" data-risk="go">Risiko</button><button class="btn ghost" data-risk="half">Hälfte sichern</button><button class="btn go" data-risk="take">Nehmen</button></div>
+ <div class="rlad">${Array.from({length:RMAX+1},(_,k)=>RMAX-k).map(k=>`<span data-r="${k}" class="${k===riskK?'on':k<riskK?'done':''}">${k===RMAX?'Spitze · ':''}${eur(base*2**k)}</span>`).join('')}<span data-r="z" class="zero">0 €</span></div>
+ <p class="sub">Risiko: Mit 50 % verdoppelst du, sonst ist der Gewinn weg.</p></div>`;
+};
+const drawRisk=()=>{const el=$('riskbox');if(el)el.innerHTML=riskAmt>0?riskHTML():'';updAuto()};
+const startRisk=w=>{riskAmt=w;riskK=0;drawRisk();msg('Gewinn: '+eur(w)+'. Nehmen oder riskieren?','win');if($('sspin'))$('sspin').disabled=false};
+addEventListener('pagehide',()=>{if(riskAmt>0){S.m+=riskAmt;S.gw+=riskAmt;riskAmt=0;save()}});
+const endRisk=()=>{riskAmt=0;riskK=0;drawRisk();if($('sspin'))$('sspin').disabled=false;updBet();draw();save()};
+const collectRisk=()=>{if(riskAmt<=0)return;const v=riskAmt;S.m+=v;S.gw+=v;msg('Gewinn eingesammelt: '+eur(v),'win');endRisk()};
+const riskStep=async kind=>{
+ if(riskAmt<=0||riskBusy)return;
+ if(kind==='take'){collectRisk();return}
+ if(kind==='half'){const h=riskAmt/2;S.m+=h;S.gw+=h;riskAmt=h;riskK=0;msg(eur(h)+' gesichert, '+eur(h)+' bleiben auf der Leiter.','win');drawRisk();updBet();draw();save();return}
+ riskBusy=true;document.querySelectorAll('[data-risk]').forEach(b=>b.disabled=true);
+ const up=document.querySelector(`[data-r="${riskK+1}"]`),z=document.querySelector('[data-r="z"]');
+ for(let i=0;i<(RM()?2:10);i++){up?.classList.toggle('blink',i%2===0);z?.classList.toggle('blink',i%2===1);await sleep(90+i*12)}
+ up?.classList.remove('blink');z?.classList.remove('blink');
+ riskBusy=false;
+ if(Math.random()<.5){riskAmt*=2;riskK++;
+  if(riskK>=RMAX){const v=riskAmt;collectRisk();msg('Spitze erreicht! '+eur(v)+' gehören dir.','win');return}
+  msg('Verdoppelt: '+eur(riskAmt)+'!','win');drawRisk();
+ } else {const lost=riskAmt;riskAmt=0;msg('Leider verloren: '+eur(lost)+' sind weg.','lose');endRisk()}
+};
 const updAuto=()=>{
  const el=$('sauto');if(!el)return;
  el.innerHTML=autoN>0?`<span>Auto-Spin läuft: noch ${autoN}</span><button class="chip stop" data-auto="0">Stopp</button>`
@@ -1029,7 +1096,7 @@ const autoNext=()=>{
  setTimeout(()=>{
   if(autoN<=0||game!=='slots'||!sg||slotBusy||sfree>0)return;
   if(S.bet>S.m){stopAuto();msg('Auto-Spin gestoppt: Das Geld reicht nicht mehr.','lose');return}
-  autoN--;updAuto();slotSpin(false);
+  autoN--;updAuto();slotSpin(false,true);
  },RM()?350:650);
 };
 const buyBonus=()=>{
@@ -1046,18 +1113,20 @@ const buyBonus=()=>{
   setTimeout(()=>{slotBusy=false;slotSpin(true)},RM()?300:1400);
  });
 };
-const slotSpin=async free=>{
+const slotSpin=async(free,viaAuto)=>{
  if(slotBusy||!sg)return;
  const g=sg,R=ROWS(g),fm=g.fmul??FMUL;let bet;
  if(free)bet=sfBet;else{bet=S.bet;if(bet>S.m){noMoney();stopAuto();return}S.m-=bet;S.gl+=bet;sfWin=0}
  slotBusy=true;$('sspin').disabled=true;updAuto();
  document.querySelectorAll('#gbody .sc').forEach(el=>{el.classList.remove('hit','exp');el.querySelector('.coin')?.remove();if(!free)el.classList.remove('gold')});
- $('swl').textContent='';msg(free?'Freispiel …':'…');
+ $('swl').textContent='';msg(free?(g.kind==='meter'?'Sonderspiel …':'Freispiel …'):'…');
  // decide the outcome first, then show it
  let res,grid;
  if(g.kind==='ways'){if(!free)wSt={mult:1};res=waysPlay(g,free?wSt:{mult:1},!!free);grid=res.steps[0].grid}
  else if(g.kind==='heist'){if(!free)hGold=new Set();res=heistPlay(g,hGold);grid=res.steps[0].grid}
- else{grid=spinGrid(g);res=evalGrid(g,grid)}
+ else{grid=spinGrid(free&&g.kind==='meter'?noMeter(g):g);res=evalGrid(g,grid)}
+ let tMul=1;if(g.kind==='streak'){tMul=g.tower[tLv];res.total*=tMul;tLv=res.total>0?Math.min(tLv+1,g.tower.length-1):0}
+ if(g.kind==='meter'&&!free){let n=0;grid.forEach(col=>col.forEach(x=>{if(x===g.meter)n++}));S.tw[g.id]=(S.tw[g.id]||0)+n;if(S.tw[g.id]>=g.need){S.tw[g.id]=0;res.free=g.free}}
  const ex=free&&g.kind==='book'?expandWin(g,grid,bSp):null;
  if(ex){res.total+=ex.m;res.wins.push(ex)}
  const win=res.total*bet*(free?fm:1);
@@ -1065,7 +1134,7 @@ const slotSpin=async free=>{
   const iv=setInterval(()=>{t++;
    for(let c=0;c<g.reels;c++){if(t>stop(c))continue;
     if(g.kind==='ways'){const el=$('r'+c);if(el)el.innerHTML=colHTML(c,t===stop(c)?grid[c]:Array.from({length:g.hmin+Math.floor(Math.random()*(g.hmax-g.hmin+1))},()=>waysPick(g,c)));continue}
-    for(let r=0;r<R;r++){const el=cellEl(c,r);if(el)el.innerHTML=svgS(t===stop(c)?grid[c][r]:pick(g.sym))}}
+    for(let r=0;r<R;r++){const el=cellEl(c,r);if(el)el.innerHTML=svgS(t===stop(c)?grid[c][r]:pick((free&&g.kind==='meter'?noMeter(g):g).sym))}}
    if(t>=end){clearInterval(iv);done()}},60)});
  const mark=(cells,cl)=>cells.forEach(([c,r])=>cellEl(c,r)?.classList.add(cl));
  const wl=$('wways');if(wl)wl.textContent=waysCount(grid).toLocaleString('de-DE')+' Wege';
@@ -1105,25 +1174,30 @@ const slotSpin=async free=>{
   if(ex){await sleep(500);ex.reels.forEach(c=>{for(let r=0;r<R;r++){const el=cellEl(c,r);if(el){el.innerHTML=svgS(bSp);el.classList.add('exp','hit')}}})}
   $('swl').textContent=res.wins.slice(0,4).map(w=>w.ex?`${SN[w.s]} auf ${w.n} Walzen, alle Linien`:w.sc?`${w.n}× ${SN[w.s]}: Freispiele!`:(g.lines.length>1?`Linie ${w.li+1}: `:'')+`${w.n}× ${SN[w.s]}`).join(' · ')+(res.wins.length>4?' · …':'');
  }
- S.m+=win;S.gw+=win;if(free){sfree--;sfWin+=win}
+ if(isTower(g)){updTower(g);if(g.kind==='meter'&&!free)grid.forEach((col,c)=>col.forEach((x,r)=>{if(x===g.meter)cellEl(c,r)?.classList.add('hit')}));
+  if(g.kind==='streak'&&tMul>1&&win>0)$('swl').textContent+=` · Turm ×${tMul}`}
+ const riskIt=isTower(g)&&!free&&!viaAuto&&win>0&&!res.free;
+ if(!riskIt){S.m+=win;S.gw+=win}if(free){sfree--;sfWin+=win}
  if(res.free){if(sfree===0&&!free&&g.kind==='book')bSp=bookPick(g);sfree+=res.free;sfBet=bet}
- let m=win?(win>=bet*20?'Großer Gewinn! ':'Gewinn: ')+eur(win):(free?'Freispiel ohne Gewinn.':'Kein Gewinn. Nochmal?');
- if(res.free)m=`${res.free} Freispiele gewonnen!`+(win?' '+eur(win):'')+(g.kind==='book'&&!free?` Spezialsymbol: ${SN[bSp]}`:'');
+ let m=win?(win>=bet*20?'Großer Gewinn! ':'Gewinn: ')+eur(win)+(tMul>1?` (Turm ×${tMul})`:''):(free?(g.kind==='meter'?'Sonderspiel ohne Gewinn.':'Freispiel ohne Gewinn.'):'Kein Gewinn. Nochmal?');
+ if(res.free)m=g.kind==='meter'?`Turm fertig! ${res.free} Sonderspiele mit ${g.fmul}-fachem Gewinn.`+(win?' '+eur(win):''):`${res.free} Freispiele gewonnen!`+(win?' '+eur(win):'')+(g.kind==='book'&&!free?` Spezialsymbol: ${SN[bSp]}`:'');
  msg(m,win||res.free?'win':'');
  const fb=$('fsb');
- if(sfree>0){if(fb){fb.hidden=false;fb.innerHTML=`Freispiele: noch ${sfree} · bisher ${eur(sfWin)} · ${fsbHTML(g)}`}setTimeout(()=>{slotBusy=false;slotSpin(true)},RM()?400:(res.free&&!free?1800:1100));updBet();draw();return}
- if(free){if(fb){fb.hidden=false;fb.textContent=`Freispiele vorbei: insgesamt ${eur(sfWin)}`}msg('Freispiele gewonnen: '+eur(sfWin),sfWin?'win':'')}
- slotBusy=false;if($('sspin'))$('sspin').disabled=false;updBet();updAuto();draw();save();
+ if(sfree>0){if(fb){fb.hidden=false;fb.innerHTML=`${fsW(g)}: noch ${sfree} · bisher ${eur(sfWin)} · ${fsbHTML(g)}`}setTimeout(()=>{slotBusy=false;slotSpin(true)},RM()?400:(res.free&&!free?1800:1100));updBet();draw();return}
+ if(free){if(fb){fb.hidden=false;fb.textContent=`${fsW(g)} vorbei: insgesamt ${eur(sfWin)}`}msg(fsW(g)+' gewonnen: '+eur(sfWin),sfWin?'win':'');if(g.kind==='meter')updTower(g)}
+ slotBusy=false;if(riskIt){startRisk(win);updBet();updAuto();draw();save();return}
+ if($('sspin'))$('sspin').disabled=false;updBet();updAuto();draw();save();
  autoNext();
 };
 $('gbody').addEventListener('click',e=>{
  if(game!=='slots')return;
  const s=e.target.closest('[data-s]');
- if(s){if(slotBusy||sfree>0)return;autoN=0;sg=s.dataset.s==='lobby'?null:SLOTS.find(g=>g.id===s.dataset.s);$('gbody').innerHTML=slotsHTML();updBet();updAuto();$('game').scrollTop=0;return}
+ if(s){if(slotBusy||sfree>0||riskBusy)return;if(riskAmt>0)collectRisk();autoN=0;sg=s.dataset.s==='lobby'?null:SLOTS.find(g=>g.id===s.dataset.s);$('gbody').innerHTML=slotsHTML();updBet();updAuto();$('game').scrollTop=0;return}
  const au=e.target.closest('[data-auto]');
- if(au){const n=+au.dataset.auto;if(!n){stopAuto();return}if(slotBusy||sfree>0)return;autoN=n;autoN--;updAuto();slotSpin(false);return}
+ if(au){const n=+au.dataset.auto;if(!n){stopAuto();return}if(slotBusy||sfree>0||riskBusy)return;if(riskAmt>0)collectRisk();autoN=n;autoN--;updAuto();slotSpin(false,true);return}
+ const rk=e.target.closest('[data-risk]');if(rk){riskStep(rk.dataset.risk);return}
  if(e.target.closest('[data-buy]')){buyBonus();return}
- if(e.target.closest('#sspin'))slotSpin(false);
+ if(e.target.closest('#sspin')){if(riskBusy)return;if(riskAmt>0)collectRisk();slotSpin(false)}
 });
 
 /* blackjack */
@@ -1377,6 +1451,7 @@ $('gbody').addEventListener('click',e=>{
 
 /* ---------- news for players: add a new entry at the top for every update ---------- */
 const NEWS=[
+ {v:'6.5',d:'23.12.2026',t:'Zwei Turm-Spiele',i:['Neu: Gipfelstürmer. Klassische 3 Walzen mit Früchten und Siebenern. Jeder Gewinn in Folge klettert den Turm hoch: ×2, ×3, ×5 und bis ×10. Ein Dreh ohne Gewinn schickt dich wieder nach unten.','Neu: Zauberturm. Jede Zauberkugel baut ein Stockwerk. Bei 28 Stockwerken gibt es 10 Sonderspiele mit dreifachem Gewinn. Dein Turm bleibt gespeichert.','Bei beiden Turm-Spielen landet jeder Gewinn auf der Risikoleiter: Verdoppeln mit 50 % Chance, die Hälfte sichern oder einfach nehmen. Ganz oben wartet die Spitze.']},
  {v:'6.4',d:'23.12.2026',t:'Auto-Spin und Bonus kaufen',i:['Bei allen Slots gibt es jetzt Auto-Spin: Wähl 10, 25, 50 oder 100 Drehs und lehn dich zurück. Mit „Stopp“ hörst du jederzeit auf, und wenn das Geld nicht mehr reicht, stoppt es von selbst.','Bei allen Slots mit Freispielen kannst du den Bonus kaufen und sofort mit den Freispielen starten. Der Preis steht auf dem Knopf und passt sich deinem Einsatz an.','Ein gekaufter Bonus zahlt im Schnitt genauso viel zurück wie normales Spielen, etwa 95 %. Er geht nur schneller und schwankt mehr.']},
  {v:'6.3',d:'23.12.2026',t:'Öffnen und schließen',i:['Du kannst jedes Casino jetzt öffnen und schließen: mit dem Leuchtschild „Open“ oben links im Casino oder mit dem Knopf im Seitenfeld.','Ein geschlossenes Casino bringt kein Geld, auch nicht, während du weg bist. Die Gäste gehen nach Hause und das Licht wird gedimmt.','Deine anderen Standorte verdienen weiter. Oben bei den Städten siehst du, welche gerade zu sind.']},
  {v:'6.2',d:'23.12.2026',t:'Neuer Slot: Drachenhort',i:['Neu: Drachenhort. Jede der 6 Walzen zeigt bei jedem Dreh 2 bis 7 Symbole. So gibt es bis zu 117.649 Wege zu gewinnen, und du musst nur auf benachbarten Walzen von links treffen, egal in welcher Reihe.','Gewinnsymbole verschwinden, neue fallen nach. So kann ein Dreh mehrmals gewinnen.','Vier Goldhorte bringen 12 Freispiele, jeder weitere 2 mehr. In den Freispielen steigt der Multiplikator nach jedem Gewinn und bleibt bis zum Schluss.']},
