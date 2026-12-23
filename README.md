@@ -10,7 +10,7 @@ Ein Idle-Spiel im Browser: Vom Hinterzimmer aus baust du ein Casino-Imperium auf
 - Neue Standorte (Hafenstadt, Wüstenstadt, Inselparadies, Metropole) kaufen und zwischen ihnen wechseln, alle verdienen gleichzeitig.
 - Das Casino steht in 3D-Optik vor dir. Jede Stadt hat einen eigenen Stil: Kleinstadt, Hafenstadt, Wüstenstadt, Inselparadies und Metropole.
 - Gäste spielen live an deinen Automaten und Tischen, ein Live-Ticker zeigt, was gerade passiert.
-- Sieben Slot-Automaten zur Auswahl (Klassik 777, Fruchtfest, Pharaos Gold, Tiefsee-Schatz, Goldrausch, Sternenfahrt, Diamant-Rausch), viele mit 5 Walzen, 10 Linien, Wilds und Freispielen.
+- Neun Slot-Automaten zur Auswahl (Klassik 777, Fruchtfest, Pharaos Gold, Tiefsee-Schatz, Goldrausch, Sternenfahrt, Diamant-Rausch, Book of Zorn, Le Basdard), mit Wilds, Freispielen, einem Bücher-Slot mit Spezialsymbol und einem Kaskaden-Slot mit Goldfeldern und Tresor.
 - Würfeltisch (Craps), europäisches Roulette, Blackjack (mit Teilen) und Poker (Casino Hold’em gegen die Bank) selbst spielen, mit dem Geld aus deinem Casino. Freigeschaltet, sobald der passende Automat oder Tisch steht.
 - Glücksautomat am Eingang zum Selberziehen und goldene Chips als Zufallsbonus.
 - Der Spielstand wird im Browser gespeichert und lässt sich per Code auf ein anderes Gerät mitnehmen.
