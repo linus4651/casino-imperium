@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casino-Imperium</title>
-<meta name="claude:search" content="Ein Idle-Spiel, in dem man sein eigenes Casino sieht und aufbaut: Spielautomaten und Tische auf freie Plätze stellen, einzeln verbessern, das Casino vom Hinterzimmer zum Mega-Resort ausbauen und weitere Städte als Standorte kaufen. Gäste spielen live an den Geräten. Sieben Slot-Automaten mit Freispielen, dazu Würfeltisch, Roulette, Blackjack und Poker zum Selbstspielen. Gezeichneter Casino-Saal mit rotem Teppich und Leuchtschild. Ähnlich wie Tycoon- oder Clicker-Spiele.">
+<meta name="claude:search" content="Ein Idle-Spiel, in dem man sein eigenes Casino sieht und aufbaut: Spielautomaten und Tische auf freie Plätze stellen, einzeln verbessern, das Casino vom Hinterzimmer zum Mega-Resort ausbauen und weitere Städte als Standorte kaufen. Gäste spielen live an den Geräten. Sieben Slot-Automaten mit Freispielen, dazu Würfeltisch, Roulette, Blackjack und Poker zum Selbstspielen. Casino-Saal in 3D-Optik, jede Stadt mit eigenem Stil, Farben und Leuchtschild. Ähnlich wie Tycoon- oder Clicker-Spiele.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Limelight&family=Monoton&family=Pacifico&family=Rye&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--felt:#0e5a3a;--felt2:#0a432b;--felt3:#07311f;--gold:#f2c14e;--gold2:#b8862a;--red:#d1213b;--wine:#6e0c1d;--ink:#fdf6e3;--dim:#b9d3c4;--bad:#ff9aa8}
 *{box-sizing:border-box;min-width:0}
@@ -36,10 +36,20 @@ header .in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;justify-
 .tab:disabled{opacity:.6;cursor:not-allowed}
 main .in{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:960px){main .in{grid-template-columns:minmax(0,7fr) minmax(0,4fr)}#side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 90px);overflow-y:auto;padding-right:4px}}
-#hall{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 10px 30px #0006;user-select:none;-webkit-user-select:none}
+html[data-city=harbor]{--felt:#0f4566;--felt2:#0b3550;--felt3:#07243a;--dim:#b9d0e0}
+html[data-city=harbor] body{background-image:radial-gradient(ellipse at 30% 0%,#1d6a96 0%,transparent 60%)}
+html[data-city=desert]{--felt:#7a3f1e;--felt2:#5e2f15;--felt3:#42200d;--dim:#e8cfae}
+html[data-city=desert] body{background-image:radial-gradient(ellipse at 30% 0%,#a8602c 0%,transparent 60%)}
+html[data-city=island]{--felt:#0d6663;--felt2:#0a4f4c;--felt3:#063836;--dim:#b6e2dc}
+html[data-city=island] body{background-image:radial-gradient(ellipse at 30% 0%,#17938d 0%,transparent 60%)}
+html[data-city=metro]{--felt:#1b1d2e;--felt2:#13141f;--felt3:#0b0c14;--dim:#c4c6dc}
+html[data-city=metro] body{background-image:radial-gradient(ellipse at 30% 0%,#34386a 0%,transparent 60%)}
+#hallsc{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+#hall{display:block;width:100%;height:auto;border-radius:18px;background:radial-gradient(ellipse 70% 60% at 50% 58%,#ffffff1c,transparent 72%);user-select:none;-webkit-user-select:none}
 #hall .t{cursor:pointer}
 #hall .t:focus{outline:none}
-#hall .t:focus-visible rect.f{stroke:#fff;stroke-width:3}
+#hall .t:focus-visible .f{stroke:#fff;stroke-width:4}
+#hall .t:hover .f{stroke:#f2c14e;stroke-width:2.5}
 #panel{background:var(--felt2);border:1px solid #ffffff26;border-radius:18px;padding:18px}
 #panel p{margin:6px 0}
 .sub{color:var(--dim)}
@@ -218,7 +228,7 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 <div id="bar" class="band"><div class="in"><span id="money">0 €</span><span id="cps">0 € pro Sekunde</span><span id="buff"></span></div></div>
 
 <main class="band"><div class="in">
- <div><svg id="hall" viewBox="0 0 800 432" role="group" aria-label="Dein Casino"></svg><div id="live"><span class="dot"></span><b>Live</b><span id="livec">0 Gäste</span><span id="feed"></span></div><section id="plays"></section></div>
+ <div><div id="hallsc"><svg id="hall" viewBox="0 0 800 432" role="group" aria-label="Dein Casino"></svg></div><div id="live"><span class="dot"></span><b>Live</b><span id="livec">0 Gäste</span><span id="feed"></span></div><section id="plays"></section></div>
  <div id="side">
   <div id="panel" aria-live="polite"></div>
   <div id="mach">
@@ -379,54 +389,135 @@ const VIEW={
  metro:`<rect width="140" height="100" fill="#141a40"/><circle cx="112" cy="20" r="9" fill="#fff3c4"/><g fill="#0a0d22"><rect x="4" y="40" width="22" height="60"/><rect x="30" y="20" width="26" height="80"/><rect x="60" y="48" width="20" height="52"/><rect x="84" y="30" width="24" height="70"/><rect x="112" y="56" width="26" height="44"/></g><g fill="#f2c14e"><rect x="9" y="48" width="4" height="4"/><rect x="17" y="60" width="4" height="4"/><rect x="36" y="28" width="4" height="4"/><rect x="46" y="40" width="4" height="4"/><rect x="36" y="56" width="4" height="4"/><rect x="66" y="56" width="4" height="4"/><rect x="90" y="38" width="4" height="4"/><rect x="98" y="52" width="4" height="4"/><rect x="90" y="70" width="4" height="4"/><rect x="118" y="64" width="4" height="4"/></g>`
 };
 
-/* ---------- hall drawing ---------- */
-const WALL=200,TW=120,TH=106,X0=40;
+/* ---------- 3D hall: an isometric diorama ---------- */
+const IT=80,HW=200,COLW=COLS*IT;
+const iso=(X,Y,Z=0)=>[X-Y,(X+Y)/2-Z];
+const pt=(X,Y,Z=0)=>{const p=iso(X,Y,Z);return p[0].toFixed(1)+' '+p[1].toFixed(1)};
+const quad=(a,f,x='')=>`<path d="M${a.map(p=>pt(...p)).join('L')}Z" fill="${f}"${x}/>`;
+const box=(X,Y,Z,w,d,h,c)=>quad([[X,Y+d,Z],[X+w,Y+d,Z],[X+w,Y+d,Z+h],[X,Y+d,Z+h]],c[1])+quad([[X+w,Y,Z],[X+w,Y+d,Z],[X+w,Y+d,Z+h],[X+w,Y,Z+h]],c[2])+quad([[X,Y,Z+h],[X+w,Y,Z+h],[X+w,Y+d,Z+h],[X,Y+d,Z+h]],c[0]);
+const fY=(Yf,x1,x2,z1,z2,f)=>quad([[x1,Yf,z1],[x2,Yf,z1],[x2,Yf,z2],[x1,Yf,z2]],f);
+const fZ=(x1,y1,x2,y2,z,f,x='')=>quad([[x1,y1,z],[x2,y1,z],[x2,y2,z],[x1,y2,z]],f,x);
+const ell=(X,Y,Z,r,a)=>{const p=iso(X,Y,Z);return `<ellipse cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" rx="${(r*1.414).toFixed(1)}" ry="${(r*.707).toFixed(1)}" ${a}/>`};
+const cyl=(X,Y,Z,r,h,top,side)=>{const p=iso(X,Y,Z+h),rx=r*1.414,ry=r*.707;return `<path d="M${(p[0]-rx).toFixed(1)} ${p[1].toFixed(1)}v${h}a${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${(2*rx).toFixed(1)} 0v${-h}Z" fill="${side}"/>`+ell(X,Y,Z+h,r,`fill="${top}"`)};
+const dot=(X,Y,Z,r,f,c='')=>{const p=iso(X,Y,Z);return `<circle${c?` class="${c}"`:''} cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${f}"/>`};
+const line=(a,b,c,w)=>`<path d="M${pt(...a)}L${pt(...b)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const shade=(X,Y,w,d)=>fZ(X,Y,X+w,Y+d,0,'#000',' fill-opacity=".28"');
+const WOOD=['#b8732a','#8a4f24','#5e3416'],DWOOD=['#6b3a1a','#4a2610','#33190a'],GOLD=['#ffe08a','#f2c14e','#b8862a'],RED=['#ff5a6e','#d1213b','#8e0f22'],WHITE=['#ffffff','#e6e6e6','#c4c4c4'];
+const ISO={
+ slot:(X,Y,l)=>shade(X+18,Y+16,46,44)+box(X+22,Y+18,0,36,30,74,RED)+box(X+19,Y+15,74,42,36,14,l>=25?['#fff3c4','#ffe08a','#c8922c']:GOLD)
+  +fY(Y+48,X+26,X+54,38,62,'#141414')+[27,36,45].map(x=>fY(Y+48,X+x+1,X+x+8,41,59,'#fff')).join('')+fY(Y+48,X+26,X+54,49.5,51.5,'#d1213b')
+  +fY(Y+48,X+26,X+54,22,30,'#3a0812')+box(X+26,Y+48,6,28,5,5,GOLD)+line([X+58,Y+33,40],[X+61,Y+33,70],'#e6e6e6',3)+dot(X+61,Y+33,72,5,'#d1213b'),
+ mega:(X,Y,l)=>shade(X+10,Y+8,60,56)+box(X+14,Y+12,0,52,44,100,['#ffe9a8','#f2c14e','#b8862a'])+box(X+12,Y+10,100,56,48,16,RED)
+  +fY(Y+56,X+20,X+60,54,84,'#141414')+[21,34,47].map(x=>fY(Y+56,X+x+1,X+x+11,57,81,'#fff')+fY(Y+56,X+x+4,X+x+8,63,75,'#d1213b')).join('')
+  +fY(Y+56,X+20,X+60,28,38,'#3a0812')+[0,1,2,3,4].map(k=>dot(X+17+k*11,Y+58,108,2.5,'#fff3c4','lt')).join('')+line([X+66,Y+34,50],[X+70,Y+34,84],'#e6e6e6',3.5)+dot(X+70,Y+34,86,6,'#d1213b'),
+ dice:(X,Y)=>shade(X+6,Y+10,70,64)+box(X+12,Y+16,0,56,48,20,DWOOD)+box(X+6,Y+10,20,68,60,7,WOOD)+fZ(X+12,Y+16,X+68,Y+64,27.2,'#1d8a4e')
+  +line([X+16,Y+56,27.4],[X+64,Y+56,27.4],'#f2c14e',1.2)+box(X+30,Y+30,27,8,8,8,WHITE)+box(X+46,Y+40,27,8,8,8,WHITE)+dot(X+34,Y+34,35.2,1.6,'#d1213b')+dot(X+50,Y+44,35.2,1.6,'#d1213b'),
+ roul:(X,Y)=>shade(X+8,Y+8,66,66)+cyl(X+40,Y+40,0,30,24,'#b8732a','#4a2610')+ell(X+40,Y+40,24.2,23,'fill="#1a1a1a"')
+  +ell(X+40,Y+40,24.4,18,'fill="none" stroke="#d1213b" stroke-width="6" stroke-dasharray="4 4"')+ell(X+40,Y+40,24.6,8,'fill="#f2c14e"')+line([X+40,Y+40,24.6],[X+40,Y+40,32],'#c8922c',2.5)+dot(X+54,Y+32,25.5,2.6,'#fff'),
+ bj:(X,Y)=>shade(X+6,Y+12,70,60)+box(X+10,Y+18,0,60,44,20,DWOOD)+box(X+6,Y+12,20,68,56,7,WOOD)+fZ(X+12,Y+18,X+68,Y+62,27.2,'#1d8a4e')
+  +box(X+28,Y+20,27,24,7,4,['#3a2418','#2a1a10','#1a0d06'])+dot(X+33,Y+23,31.3,2,'#d1213b')+dot(X+40,Y+23,31.3,2,'#2a9df4')+dot(X+47,Y+23,31.3,2,'#f2c14e')
+  +fZ(X+18,Y+46,X+25,Y+56,27.4,'#fff')+fZ(X+36,Y+50,X+43,Y+60,27.4,'#fff')+fZ(X+54,Y+46,X+61,Y+56,27.4,'#fff'),
+ poker:(X,Y)=>shade(X+6,Y+6,70,70)+cyl(X+40,Y+40,0,32,22,'#b8732a','#4a2610')+ell(X+40,Y+40,22.2,26,'fill="#136d6a"')
+  +fZ(X+33,Y+36,X+39,Y+45,22.4,'#fff')+fZ(X+41,Y+36,X+47,Y+45,22.4,'#fff')+cyl(X+24,Y+30,22,4,6,'#ff5a6e','#d1213b')+cyl(X+56,Y+50,22,4,9,'#7cc4ff','#2a9df4')+cyl(X+30,Y+54,22,4,4,'#ffe08a','#c8922c'),
+ bar:(X,Y)=>shade(X+4,Y+2,74,64)+box(X+8,Y+4,0,64,10,66,['#5a3a22','#3b2314','#2a160c'])
+  +['#2e7d32','#c8922c','#7cc4ff','#d1213b','#fff3c4','#ff7a1a'].map((c,k)=>fY(Y+14,X+12+k*10,X+17+k*10,46,58,c)+fY(Y+14,X+13.5+k*10,X+15.5+k*10,58,62,c)+fY(Y+14,X+14+k*9,X+19+k*9,22,34,['#ff7a1a','#2e7d32','#c8922c','#d1213b','#7cc4ff','#fff3c4'][k])).join('')
+  +box(X+6,Y+40,0,68,22,32,['#d9a63a','#6b3a1a','#4a2610'])+dot(X+20,Y+50,33.5,2.5,'#fff')+dot(X+44,Y+48,33.5,2.5,'#ff8a98'),
+ show:(X,Y)=>shade(X+2,Y+4,78,72)+box(X+4,Y+12,0,72,60,12,['#8a4f24','#3a2418','#2a160c'])+box(X+4,Y+6,12,72,6,72,['#ff5a6e','#c4122c','#7a0c1d'])
+  +box(X+4,Y+12,12,10,7,72,['#ff5a6e','#b5122b','#7a0c1d'])+box(X+66,Y+12,12,10,7,72,['#ff5a6e','#b5122b','#7a0c1d'])+box(X+2,Y+4,84,76,10,10,GOLD)
+  +`<path d="M${pt(X+40,Y+24,100)}L${pt(X+22,Y+52,12)}L${pt(X+58,Y+52,12)}Z" fill="#fff3c4" opacity=".3"/>`+guestSVG({s:'#e0ac69',h:'#141414',t:'#e5398f',st:1,ph:0},...iso(X+40,Y+38,12))
+};
+const badge3=(X,Y,l)=>{const p=iso(X+72,Y+70,2),c=l>=25?'#f2c14e':l>=10?'#cfd6dc':'#07311f',tc=l>=10?'#2a1a00':'#fdf6e3';return `<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})"><ellipse cy="3" rx="13" ry="6.5" fill="#0006"/><circle r="11" fill="${c}" stroke="#fdf6e3" stroke-width="1.5"/><text y="4.5" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="12" fill="${tc}">${l}</text></g>`};
+
+/* each city has its own look */
+const CSTY={
+ town:{wall:'#7a2232',wall2:'#4a2610',trim:'#c8922c',base:['#3a1d0c','#2a140a'],font:'Limelight',ff:.62,signBg:'#1a0a0e',signFg:'#f2c14e',signBd:'#c8922c',win:[0,40,100,90],
+  wp:'<rect width="28" height="28" fill="#7a2232"/><rect width="4" height="28" fill="#fff" opacity=".07"/><circle cx="14" cy="14" r="2.5" fill="#f2c14e" opacity=".18"/>',
+  fp:'<rect width="40" height="40" fill="#8a1426"/><path d="M20 4 L36 20 L20 36 L4 20Z" fill="none" stroke="#e0a83a" stroke-width="1.5" opacity=".6"/><circle cx="20" cy="20" r="3" fill="#e0a83a" opacity=".75"/>',fw:40,
+  clip:'<rect width="100" height="90" rx="4"/>',frame:'<rect width="100" height="90" rx="4" fill="none" stroke="#c8922c" stroke-width="7"/><path d="M50 0V90M0 45H100" stroke="#c8922c" stroke-width="4"/>',
+  deco:()=>`<rect x="22" y="46" width="86" height="64" fill="#c8922c"/><rect x="28" y="52" width="74" height="52" fill="#f6a55b"/><path d="M28 92 Q50 74 70 88 T102 84 V104 H28Z" fill="#5a7a2a"/><circle cx="84" cy="66" r="7" fill="#ffe08a"/><path d="M65 128 v14 M58 128 h14" stroke="#c8922c" stroke-width="3"/><circle cx="65" cy="124" r="6" fill="#fff3c4"/>`},
+ harbor:{wall:'#e8eef2',wall2:'#1d3b5a',trim:'#c8922c',base:['#123a52','#0b2638'],font:'Bungee',ff:.72,signBg:'#1d3b5a',signFg:'#ffffff',signBd:'#e8e1cf',win:[10,36,80,80],
+  wp:'<rect width="40" height="20" fill="#e8eef2"/><rect y="18" width="40" height="2" fill="#9fb4c4"/>',
+  fp:'<rect width="40" height="40" fill="#17324d"/><path d="M0 12 q5 -5 10 0 t10 0 t10 0 t10 0" fill="none" stroke="#c8922c" stroke-width="1.5" opacity=".7"/><path d="M0 32 q5 -5 10 0 t10 0 t10 0 t10 0" fill="none" stroke="#7cc4ff" stroke-width="1.2" opacity=".5"/>',fw:40,
+  clip:'<circle cx="40" cy="40" r="36"/>',frame:'<circle cx="40" cy="40" r="37" fill="none" stroke="#c8922c" stroke-width="9"/>'+[0,60,120,180,240,300].map(a=>`<circle cx="${(40+37*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(40+37*Math.sin(a*Math.PI/180)).toFixed(1)}" r="2.5" fill="#8a5a12"/>`).join(''),
+  deco:k=>k?`<circle cx="65" cy="90" r="28" fill="none" stroke="#d1213b" stroke-width="13"/><circle cx="65" cy="90" r="28" fill="none" stroke="#fff" stroke-width="13" stroke-dasharray="11 11"/><path d="M30 60 Q65 40 100 60" stroke="#c8a46a" stroke-width="3" fill="none"/>`
+   :`<circle cx="65" cy="88" r="30" fill="none" stroke="#7a4a1e" stroke-width="6"/>${[0,45,90,135].map(a=>`<path d="M65 88 l${(40*Math.cos(a*Math.PI/180)).toFixed(1)} ${(40*Math.sin(a*Math.PI/180)).toFixed(1)} M65 88 l${(-40*Math.cos(a*Math.PI/180)).toFixed(1)} ${(-40*Math.sin(a*Math.PI/180)).toFixed(1)}" stroke="#7a4a1e" stroke-width="4" stroke-linecap="round"/>`).join('')}<circle cx="65" cy="88" r="8" fill="#c8922c"/>`},
+ desert:{wall:'#d9a86a',wall2:'#a8551b',trim:'#19b3c4',base:['#7a3f1e','#5a2c12'],font:'Rye',ff:.66,signBg:'#2a140a',signFg:'#ff6fa8',signBd:'#19b3c4',win:[0,34,100,100],
+  wp:'<rect width="48" height="24" fill="#d9a86a"/><path d="M0 23.5H48M24 0V12M0 12H48M12 12V24M36 12V24" stroke="#b9864a" stroke-width="1.5"/>',
+  fp:'<rect width="40" height="40" fill="#c4643a"/><rect x="1" y="1" width="38" height="38" fill="none" stroke="#e8c49a" stroke-width="2"/><path d="M20 12 L28 20 L20 28 L12 20Z" fill="#19b3c4" opacity=".85"/>',fw:40,
+  clip:'<path d="M0 100V38A50 38 0 0 1 100 38V100Z"/>',frame:'<path d="M0 100V38A50 38 0 0 1 100 38V100Z" fill="none" stroke="#19b3c4" stroke-width="7"/>',
+  deco:k=>k?`<path d="M60 150V60a10 10 0 0 1 20 0V150 M60 110H44V84 M80 100H96V74" fill="none" stroke="#3dff9a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`
+   :`<circle cx="65" cy="86" r="24" fill="none" stroke="#ff9a3d" stroke-width="6"/>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M${(65+32*Math.cos(a*Math.PI/180)).toFixed(1)} ${(86+32*Math.sin(a*Math.PI/180)).toFixed(1)} L${(65+42*Math.cos(a*Math.PI/180)).toFixed(1)} ${(86+42*Math.sin(a*Math.PI/180)).toFixed(1)}" stroke="#ff9a3d" stroke-width="5" stroke-linecap="round"/>`).join('')}`},
+ island:{wall:'#1aa3a0',wall2:'#c8a46a',trim:'#ffd23f',base:['#0f5c5a','#0a4240'],font:'Pacifico',ff:.56,signBg:'#0b4f4d',signFg:'#ffd23f',signBd:'#c8a46a',win:[0,48,112,72],
+  wp:'<rect width="30" height="30" fill="#1aa3a0"/><path d="M0 30 Q15 10 30 30" fill="none" stroke="#7fe0e8" stroke-width="2" opacity=".35"/>',
+  fp:'<rect width="80" height="20" fill="#e2c78a"/><rect width="80" height="10" fill="#d4b676"/><path d="M0 0.5H80M0 10H80M30 0V10M70 10V20" stroke="#b8964f" stroke-width="1.2"/>',fw:80,fh:20,
+  clip:'<rect width="112" height="72" rx="6"/>',frame:'<rect width="112" height="72" rx="6" fill="none" stroke="#c8a46a" stroke-width="8"/><path d="M0 0 h112" stroke="#8a6a3a" stroke-width="3" stroke-dasharray="6 4"/>',
+  deco:k=>k?`<path d="M65 0 Q60 40 30 60 M65 0 Q70 50 100 70 M65 0 Q50 30 20 30 M65 0 Q80 30 112 36" stroke="#2e9d4a" stroke-width="9" fill="none" stroke-linecap="round"/>`
+   :`<rect x="40" y="50" width="50" height="86" rx="18" fill="#7a4a1e"/><rect x="40" y="50" width="16" height="86" rx="8" fill="#9a6a3a"/><circle cx="55" cy="78" r="7" fill="#ffd23f"/><circle cx="75" cy="78" r="7" fill="#ffd23f"/><rect x="50" y="98" width="30" height="16" rx="5" fill="#3a1d0c"/><path d="M52 100h26" stroke="#fff" stroke-width="3" stroke-dasharray="4 3"/>`},
+ metro:{wall:'#1a1b22',wall2:'#0d0e14',trim:'#f2c14e',base:['#1b1d2e','#101220'],font:'Monoton',ff:.95,signBg:'#000000',signFg:'#f2c14e',signBd:'#f2c14e',win:[0,18,92,164],
+  wp:'<rect width="60" height="60" fill="#1a1b22"/><path d="M0 0L60 60M40 0L60 20" stroke="#ffffff" stroke-width="1" opacity=".07"/><rect x="58" width="2" height="60" fill="#f2c14e" opacity=".55"/>',
+  fp:'<rect width="80" height="80" fill="#e8e6e0"/><rect width="40" height="40" fill="#141414"/><rect x="40" y="40" width="40" height="40" fill="#141414"/><path d="M0 0.5H80M0.5 0V80M0 40H80M40 0V80" stroke="#c8922c" stroke-width="1" opacity=".8"/>',fw:80,
+  clip:'<rect width="92" height="164"/>',frame:'<rect width="92" height="164" fill="none" stroke="#f2c14e" stroke-width="4"/><path d="M46 0V164M0 82H92" stroke="#f2c14e" stroke-width="2.5"/>',
+  deco:k=>k?`<rect x="30" y="40" width="70" height="90" fill="#0d0e14" stroke="#f2c14e" stroke-width="3"/><circle cx="58" cy="72" r="18" fill="#19b3c4"/><circle cx="74" cy="96" r="14" fill="#f2c14e"/><rect x="42" y="104" width="22" height="16" fill="#e5398f"/>`
+   :`<path d="M20 30 H110" stroke="#19b3c4" stroke-width="3"/><rect x="38" y="52" width="54" height="76" fill="#0d0e14" stroke="#f2c14e" stroke-width="3"/><path d="M44 120 L60 74 L72 104 L80 88 L88 120Z" fill="#f2c14e"/>`}
+};
+
+let hallKey='';
 const drawHall=()=>{
- const c=cur(),C=CITIES[S.cur],lv=c.lv,n=lv*COLS,ghost=lv<MAXLV?1:0;
- const H=WALL+(lv+ghost)*TH+22;
- const svg=$('hall');svg.setAttribute('viewBox',`0 0 800 ${H}`);
+ const c=cur(),C=CITIES[S.cur],Y=CSTY[C.kind],lv=c.lv,n=lv*COLS,ghost=lv<MAXLV?1:0,N=lv+ghost,L=N*IT;
+ document.documentElement.dataset.city=C.kind;
+ const svg=$('hall'),x0=-L-34,y0=-HW-24,w=COLW+L+68,h=(COLW+L)/2+HW+70;
+ svg.setAttribute('viewBox',`${x0} ${y0} ${w} ${h}`);
+ svg.style.minWidth=Math.round(w*.5)+'px';
+ const RW=`matrix(1 .5 0 1 0 ${-HW})`,LW=`matrix(1 -.5 0 1 ${-L} ${L/2-HW})`,FL='matrix(1 .5 -1 .5 0 0)';
  let s=`<defs>
- <pattern id="carpet" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#7a1022"/><path d="M20 4 L36 20 L20 36 L4 20Z" fill="none" stroke="#c8922c" stroke-width="1.5" opacity=".55"/><circle cx="20" cy="20" r="3" fill="#c8922c" opacity=".7"/><circle cx="0" cy="0" r="2" fill="#c8922c" opacity=".5"/><circle cx="40" cy="40" r="2" fill="#c8922c" opacity=".5"/></pattern>
- <pattern id="paper" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="${C.wall}"/><rect width="3" height="28" fill="#fff" opacity=".06"/><circle cx="14" cy="14" r="2" fill="#fff" opacity=".08"/></pattern>
- <linearGradient id="fshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
- <symbol id="view" viewBox="0 0 140 100">${VIEW[C.kind]}</symbol>
- </defs>
- <rect width="800" height="${WALL}" fill="url(#paper)"/>
- <rect y="${WALL}" width="800" height="${H-WALL}" fill="url(#carpet)"/>
- <rect y="${WALL}" width="800" height="50" fill="url(#fshade)"/>`;
- // windows
- for(const wx of [40,610]) s+=`<rect x="${wx-6}" y="38" width="162" height="122" rx="8" fill="${lv>=2?'#c8922c':'#3a2418'}"/><use href="#view" x="${wx}" y="44" width="150" height="110"/><path d="M${wx+75} 44v110M${wx} 99h150" stroke="${lv>=2?'#c8922c':'#3a2418'}" stroke-width="5"/><rect x="${wx-10}" y="158" width="170" height="8" rx="3" fill="#2a160c"/>`;
- // columns
- if(lv>=3) for(const cx of [204,576]) s+=`<rect x="${cx}" y="10" width="20" height="${WALL-24}" fill="#e8c46a"/><rect x="${cx+14}" y="10" width="6" height="${WALL-24}" fill="#b8862a"/><rect x="${cx-4}" y="6" width="28" height="10" rx="2" fill="#f2c14e"/><rect x="${cx-4}" y="${WALL-20}" width="28" height="8" rx="2" fill="#f2c14e"/>`;
- // sign
- const sx=236,sw=328;
- if(lv>=5) s+=`<rect x="${sx-8}" y="18" width="${sw+16}" height="136" rx="20" fill="none" stroke="#f2c14e" stroke-width="2" opacity=".6"/>`;
- s+=`<rect x="${sx}" y="26" width="${sw}" height="120" rx="14" fill="#1a0a0e" stroke="#c8922c" stroke-width="4"/>`;
- s+='<g fill="#fff3c4">'+Array.from({length:12},(_,i)=>`<circle class="lt" cx="${sx+22+i*26.0}" cy="36" r="3.5"/>`).join('')+Array.from({length:12},(_,i)=>`<circle class="lt" cx="${sx+22+i*26.0}" cy="136" r="3.5"/>`).join('')+'</g>';
- s+=`<text x="400" y="96" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="${LV[lv-1].n.length>12?32:38}" fill="#f2c14e">${LV[lv-1].n}</text>`;
- s+=`<text x="400" y="122" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="17" fill="#f6dfa0">${C.n} · Stufe ${lv}</text>`;
- // baseboard
- s+=`<rect y="${WALL-14}" width="800" height="14" fill="#2a160c"/>`;
- if(lv>=2) s+=`<rect y="${WALL-17}" width="800" height="3" fill="#f2c14e"/>`;
- if(lv>=7) s+='<g fill="#fff3c4">'+Array.from({length:26},(_,i)=>`<circle class="lt" cx="${16+i*30.7}" cy="6" r="3"/>`).join('')+'</g>';
- // tiles
- for(let i=0;i<n+ghost*COLS;i++){
-  const x=X0+(i%COLS)*TW,y=WALL+10+Math.floor(i/COLS)*TH;
-  if(i>=n){
-   s+=`<g class="t" data-i="lock" tabindex="0" role="button" aria-label="Gesperrter Platz, Casino ausbauen"><rect class="f" x="${x+6}" y="${y+6}" width="${TW-12}" height="${TH-12}" rx="12" fill="#00000055" stroke="#ffffff22" stroke-dasharray="6 6"/></g>`;
-   continue;
-  }
+ <pattern id="wp" width="${Y.wp.match(/width="(\d+)"/)[1]}" height="${Y.wp.match(/height="(\d+)"/)[1]}" patternUnits="userSpaceOnUse">${Y.wp}</pattern>
+ <pattern id="fp" width="${Y.fw}" height="${Y.fh||Y.fw}" patternUnits="userSpaceOnUse" patternTransform="${FL}">${Y.fp}</pattern>
+ <clipPath id="wcl">${Y.clip}</clipPath>
+ <symbol id="view" viewBox="0 0 140 100" preserveAspectRatio="xMidYMid slice">${VIEW[C.kind]}</symbol>
+ </defs>`;
+ // base slab and floor
+ s+=quad([[COLW,0,0],[COLW,L,0],[COLW,L,-22],[COLW,0,-22]],Y.base[1])+quad([[0,L,0],[COLW,L,0],[COLW,L,-22],[0,L,-22]],Y.base[0])
+  +quad([[0,0,0],[COLW,0,0],[COLW,L,0],[0,L,0]],'url(#fp)')+quad([[0,0,0],[COLW,0,0],[COLW,L,0],[0,L,0]],'#000',' fill-opacity=".08"');
+ // walls (right wall along the columns, left wall along the rows)
+ const wallBody=len=>`<rect width="${len}" height="${HW}" fill="url(#wp)"/><rect y="${HW-62}" width="${len}" height="62" fill="${Y.wall2}"/><rect y="${HW-65}" width="${len}" height="5" fill="${lv>=2?Y.trim:'#0005'}"/><rect y="${HW-10}" width="${len}" height="10" fill="#0007"/>`
+  +(lv>=7?'<g fill="#fff3c4">'+Array.from({length:Math.floor(len/30)},(_,i)=>`<circle class="lt" cx="${15+i*30}" cy="9" r="3.5"/>`).join('')+'</g>':'');
+ const pil=u=>`<rect x="${u-9}" y="0" width="18" height="${HW}" fill="#e8c46a"/><rect x="${u+3}" y="0" width="6" height="${HW}" fill="#b8862a"/><rect x="${u-12}" y="0" width="24" height="9" fill="#f2c14e"/><rect x="${u-12}" y="${HW-14}" width="24" height="9" fill="#f2c14e"/>`;
+ // right wall with sign and decorations
+ s+=`<g transform="${RW}">${wallBody(COLW)}<g transform="translate(0 0)">${Y.deco(0)}</g><g transform="translate(${COLW-130} 0)">${Y.deco(1)}</g>`;
+ if(lv>=3)s+=pil(122)+pil(COLW-122);
+ const nm=LV[lv-1].n,fs=Math.min(40,206/(nm.length*Y.ff));
+ if(lv>=5)s+=`<rect x="134" y="12" width="${COLW-268}" height="112" rx="18" fill="none" stroke="${Y.signFg}" stroke-width="2" opacity=".55"/>`;
+ s+=`<rect x="142" y="20" width="${COLW-284}" height="96" rx="12" fill="${Y.signBg}" stroke="${Y.signBd}" stroke-width="4"/>`
+  +'<g fill="#fff3c4">'+Array.from({length:9},(_,i)=>`<circle class="lt" cx="${160+i*20}" cy="29" r="3"/><circle class="lt" cx="${160+i*20}" cy="107" r="3"/>`).join('')+'</g>'
+  +`<text x="${COLW/2}" y="${72+fs*.32}" text-anchor="middle" font-family="${Y.font},Limelight,Georgia,serif" font-size="${fs.toFixed(1)}" fill="${Y.signFg}">${nm}</text>`
+  +`<text x="${COLW/2}" y="96" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="14" fill="#f6dfa0">${C.n} · Stufe ${lv}</text></g>`;
+ // left wall with windows to the city
+ const nw=Math.max(1,Math.floor(L/170)),sp=L/nw,[wx,wy,ww,wh]=Y.win;
+ s+=`<g transform="${LW}">${wallBody(L)}`;
+ for(let k=0;k<nw;k++){const u=sp*(k+.5)-ww/2;s+=`<g transform="translate(${(u).toFixed(1)} ${wy})"><g clip-path="url(#wcl)"><use href="#view" width="${ww}" height="${wh}"/></g>${Y.frame}</g>`}
+ if(lv>=3)s+=pil(14)+pil(L-14);
+ s+=`<rect width="${L}" height="${HW}" fill="#000" opacity=".22"/></g>`;
+ // wall caps and ends
+ s+=quad([[0,0,HW],[COLW,0,HW],[COLW,-12,HW],[0,-12,HW]],Y.base[0])+quad([[-12,-12,HW],[0,-12,HW],[0,L,HW],[-12,L,HW]],Y.base[0])
+  +quad([[COLW,-12,-22],[COLW,0,-22],[COLW,0,HW],[COLW,-12,HW]],Y.base[1])+quad([[-12,L,-22],[0,L,-22],[0,L,HW],[-12,L,HW]],Y.base[0]);
+ // floor tiles (click targets)
+ const tile=(i,X,Yy,a,fill,stroke,dash)=>`<g class="t" data-i="${i}" tabindex="0" role="button" aria-label="${a}">`+quad([[X,Yy,0],[X+IT,Yy,0],[X+IT,Yy+IT,0],[X,Yy+IT,0]],fill,` class="f" stroke="${stroke}" stroke-width="${stroke==='#f2c14e'?3:1.2}"${dash?' stroke-dasharray="6 5"':''}`)+'</g>';
+ for(let i=0;i<N*COLS;i++){
+  const X=(i%COLS)*IT,Yy=Math.floor(i/COLS)*IT;
+  if(i>=n){s+=tile('lock',X,Yy,'Gesperrter Platz, Casino ausbauen','#0006','#ffffff30',1);continue}
   const it=c.g[i],on=sel===i;
-  s+=`<g class="t" data-i="${i}" tabindex="0" role="button" aria-label="${it?T[it.t].n+', Stufe '+it.l:'Freier Platz'}">`;
-  s+=`<rect class="f" x="${x+6}" y="${y+6}" width="${TW-12}" height="${TH-12}" rx="12" fill="${on?'#f2c14e33':it?'#00000026':'#00000040'}" stroke="${on?'#f2c14e':'#f2c14e40'}" stroke-width="${on?3:1.5}" ${it?'':'stroke-dasharray="6 5"'}/>`;
-  if(it) s+=`<g transform="translate(${x+10} ${y+2})">${SPR[it.t](it.l)}${badge(it.l)}</g>`;
-  else s+=`<text x="${x+TW/2}" y="${y+TH/2+12}" text-anchor="middle" font-family="Outfit,sans-serif" font-size="36" fill="#f6dfa0" opacity=".45">+</text>`;
-  s+='</g>';
+  s+=tile(i,X,Yy,it?T[it.t].n+', Stufe '+it.l:'Freier Platz',on?'#f2c14e55':it?'#00000001':'#0002',on?'#f2c14e':it?'#ffffff18':'#fff6',!it);
+  if(!it)s+=`<text transform="${FL}" x="${X+IT/2}" y="${Yy+IT/2+10}" text-anchor="middle" font-family="Outfit,sans-serif" font-size="30" fill="#fff" opacity=".55" pointer-events="none">+</text>`;
  }
- if(ghost)s+=`<text x="400" y="${WALL+10+lv*TH+TH/2+6}" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="18" fill="#f6dfa0" opacity=".85" pointer-events="none">Casino ausbauen für mehr Platz</text>`;
- s+='<g id="npcs"></g><g id="fx"></g>';
+ if(ghost)s+=`<text transform="${FL}" x="${COLW/2}" y="${lv*IT+IT/2+7}" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="19" fill="#fff" opacity=".8" pointer-events="none">Casino ausbauen für mehr Platz</text>`;
+ // devices and guests, back to front
+ const order=[];for(let i=0;i<n;i++)if(c.g[i])order.push(i);
+ order.sort((a,b)=>(a%COLS+Math.floor(a/COLS))-(b%COLS+Math.floor(b/COLS))||a%COLS-b%COLS);
+ for(const i of order){const it=c.g[i],X=(i%COLS)*IT,Yy=Math.floor(i/COLS)*IT;s+=`<g class="t" data-i="${i}">${ISO[it.t](X,Yy,it.l)}<g class="gst" id="gs${i}"></g>${badge3(X,Yy,it.l)}</g>`}
+ s+='<g id="fx"></g>';
  svg.innerHTML=s;
  drawNpcs();
+ const key=S.cur+'-'+lv,sc=$('hallsc');if(hallKey!==key){hallKey=key;requestAnimationFrame(()=>sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2)}
  if(!NPC[S.cur])setTimeout(()=>npcTick(true),0);
 };
 const pickTile=el=>{
@@ -1040,6 +1131,7 @@ $('gbody').addEventListener('click',e=>{
 
 /* ---------- news for players: add a new entry at the top for every update ---------- */
 const NEWS=[
+ {v:'6.0',d:'23.12.2026',t:'Dein Casino in 3D',i:['Dein Casino steht jetzt in 3D vor dir: Wände, Boden und alle Automaten und Tische sind räumlich gebaut, die Gäste laufen mittendrin.','Jede Stadt hat ihren eigenen Stil: rote Tapete in der Kleinstadt, Bullaugen und Steuerrad in der Hafenstadt, Lehmwände und Neon-Kaktus in der Wüstenstadt, Holzboden und Palmen im Inselparadies, Schwarz-Gold und Schachbrettboden in der Metropole.','Auch die Farben der ganzen Seite und die Schrift am Leuchtschild passen sich der Stadt an.','Auf dem Handy kannst du im Casino nach links und rechts wischen, damit alles groß genug zum Antippen bleibt.']},
  {v:'5.0',d:'22.12.2026',t:'Live-Gäste und Slot-Auswahl',i:['Dein Casino lebt: Gäste kommen, spielen an deinen Automaten und Tischen, jubeln bei Gewinnen und gehen wieder. Über ihren Köpfen siehst du, was deine Geräte gerade einbringen.','Unter dem Casino läuft ein Live-Ticker mit allem, was gerade passiert.','Slots: Statt einem Automaten wählst du jetzt aus 7 Spielen, zum Beispiel Fruchtfest, Pharaos Gold, Tiefsee-Schatz, Goldrausch, Sternenfahrt und Diamant-Rausch.','Viele davon haben 5 Walzen, 10 Gewinnlinien, Wild-Symbole und Freispiele mit doppeltem Gewinn. Jeder Automat hat eine eigene Gewinntabelle.']},
  {v:'4.0',d:'22.12.2026',t:'Poker und Würfeltisch',i:['Poker: Spiel Casino Hold’em gegen die Bank. Setz dein Ante, schau dir deine Karten und den Flop an und entscheide: mitgehen oder aussteigen. Ein Royal Flush zahlt das 100-Fache aufs Ante.','Würfeltisch: Craps mit Pass Line, Feld und Sieben. Triff deinen Punkt, bevor die 7 fällt.','Beide Spiele werden frei, sobald ein Poker-Tisch oder Würfeltisch in deinem Casino steht.']},
  {v:'3.1',d:'22.12.2026',t:'Teilen beim Blackjack',i:['Beim Blackjack kannst du jetzt teilen: Hast du zwei gleichwertige Karten, spielst du sie als zwei eigene Hände weiter, bis zu vier Hände.','Nach dem Teilen darfst du auch verdoppeln. Geteilte Asse bekommen je eine Karte.','Neu: diese Neuigkeiten. Nach jedem Update siehst du hier, was dazugekommen ist.']},
@@ -1055,14 +1147,14 @@ const drawNews=()=>{
 drawNews();
 
 /* ---------- guests playing live at the machines ---------- */
-const SPOTS={slot:[[60,104]],mega:[[60,104]],dice:[[30,104],[90,104]],roul:[[30,104],[90,104]],bj:[[26,104],[60,108],[94,104]],poker:[[28,104],[92,104]],bar:[[34,104],[86,104]],show:[[24,106],[60,108],[96,106]]};
+const SPOTS={slot:[[40,64]],mega:[[40,68]],dice:[[24,76],[54,76]],roul:[[24,76],[56,76]],bj:[[20,76],[40,77],[60,76]],poker:[[22,76],[58,76]],bar:[[26,72],[54,72]],show:[[22,79],[40,79],[58,79]]};
 const SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'],HAIR=['#2a1a10','#5a3a20','#c8922c','#141414','#b0b0b0','#a0302a'],TOPS=['#2a7de1','#e5398f','#f2f2f2','#141414','#ff7a1a','#7b3fe4','#2e9d4a','#c4122c','#f2c14e'];
 const EV={slot:['Drei Kirschen, ein Gast jubelt!','Ein Gast zieht am Hebel.','Ein Gast wirft Münzen nach.'],mega:['Der Riesen-Jackpot blinkt, alle schauen hin.','Ein Gast hofft auf drei Siebener.'],dice:['Ein Gast würfelt eine 7!','Lauter Jubel, der Punkt ist getroffen.'],roul:['Ein Gast setzt alles auf Rot.','Die Kugel fällt auf die 17, ein Gast jubelt.','Rien ne va plus!'],bj:['Ein Gast hat 21!','Ein Gast verdoppelt mutig.','Die Bank überkauft sich, Jubel am Tisch.'],poker:['Ein Gast geht All-in.','Full House! Am Tisch wird gejubelt.','Ein Gast blufft mit einer Sieben.'],bar:['Ein Gast bestellt einen Cocktail.','An der Bar wird angestoßen.'],show:['Applaus für die Abendshow!','Die Show beginnt, alle klatschen.']};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const NPC={};let feed='Die Türen sind offen.';
 const guestSVG=(g,x,y)=>{
  const hair=g.st===2?`<rect x="-11" y="-44" width="22" height="3.5" rx="1.7" fill="#3a2418"/><rect x="-6.5" y="-51" width="13" height="8" rx="2.5" fill="#3a2418"/>`:'';
- return `<g transform="translate(${x} ${y})"><ellipse rx="10" ry="3" fill="#0006"/><g class="npc${g.cheer?' cheer':''}" style="animation-delay:${g.ph}s">
+ return `<g transform="translate(${x} ${y}) scale(1.3)"><ellipse rx="10" ry="3" fill="#0006"/><g class="npc${g.cheer?' cheer':''}" style="animation-delay:${g.ph}s">
  <rect x="-6" y="-14" width="5" height="14" rx="2" fill="#2a2a35"/><rect x="1" y="-14" width="5" height="14" rx="2" fill="#2a2a35"/>
  ${g.st===1?`<rect x="-8" y="-38" width="16" height="17" rx="6" fill="${g.h}"/>`:''}
  <rect x="-13" y="-29" width="5" height="15" rx="2.5" fill="${g.t}"/><rect x="8" y="-29" width="5" height="15" rx="2.5" fill="${g.t}"/>
@@ -1073,15 +1165,13 @@ const guestSVG=(g,x,y)=>{
 };
 const casinoNpcs=()=>NPC[S.cur]||(NPC[S.cur]={});
 const drawNpcs=()=>{
- const el=$('npcs');if(!el)return;
- const c=cur(),N=NPC[S.cur]||{};let s='',n=0;
+ const c=cur(),N=NPC[S.cur]||{};let n=0;
  c.g.forEach((it,i)=>{
   if(!it||i>=c.lv*COLS){delete N[i];return}
-  const sp=SPOTS[it.t],arr=N[i];if(!arr)return;
-  const x=X0+(i%COLS)*TW,y=WALL+10+Math.floor(i/COLS)*TH;
-  arr.forEach((g,k)=>{if(g&&sp[k]){s+=guestSVG(g,x+sp[k][0],y+sp[k][1]);n++}});
+  const el=$('gs'+i),sp=SPOTS[it.t],arr=N[i];if(!el)return;
+  const X=(i%COLS)*IT,Y=Math.floor(i/COLS)*IT;
+  el.innerHTML=(arr||[]).map((g,k)=>{if(!g||!sp[k])return'';n++;const p=iso(X+sp[k][0],Y+sp[k][1]);return guestSVG(g,p[0],p[1])}).join('');
  });
- el.innerHTML=s;
  const lv=$('livec');if(lv)lv.textContent=n===1?'1 Gast':n+' Gäste';
  const fd=$('feed');if(fd)fd.textContent=feed;
 };
@@ -1110,7 +1200,7 @@ const npcTick=(first)=>{
  for(let j=0;j<Math.min(2,occ.length);j++){
   const[i,k,it]=rnd(occ),sp=SPOTS[it.t][k];
   const v=itemRate(ci,it)*lvBonus(c.lv)*buffX()*3;
-  fxPop(X0+(i%COLS)*TW+sp[0],WALL+10+Math.floor(i/COLS)*TH+sp[1]-52,'+'+eur(v));
+  const p=iso((i%COLS)*IT+sp[0],Math.floor(i/COLS)*IT+sp[1],78);fxPop(p[0],p[1],'+'+eur(v));
  }
 };
 
