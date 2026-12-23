@@ -8,7 +8,7 @@ Ein Idle-Spiel im Browser: Vom Hinterzimmer aus baust du ein Casino-Imperium auf
 - Jedes Gerät lässt sich einzeln bis Stufe 50 verbessern, bei Stufe 10, 25 und 50 verdoppelt sich sein Ertrag.
 - Das Casino wird in 8 Stufen ausgebaut, vom Hinterzimmer bis zum Mega-Resort, mit mehr Platz und neuen Geräten.
 - Neue Standorte (Hafenstadt, Wüstenstadt, Inselparadies, Metropole) kaufen und zwischen ihnen wechseln, alle verdienen gleichzeitig.
-- Das Casino steht in 3D-Optik vor dir. Jede Stadt hat einen eigenen Stil: Kleinstadt, Hafenstadt, Wüstenstadt, Inselparadies und Metropole.
+- Das Casino steht in 3D-Optik vor dir. Jede Stadt hat einen eigenen Stil: Kleinstadt, Hafenstadt, Wüstenstadt, Inselparadies, Metropole und Maasstadt.
 - Jedes Casino lässt sich öffnen und schließen. Geschlossen gibt es keine Gäste und keine Einnahmen.
 - Zwei Turm-Spiele (Gipfelstürmer, Zauberturm) mit Gewinn-Turm, Sonderspielen und Risikoleiter zum Verdoppeln.
 - Bei den Slots gibt es Auto-Spin, und bei allen Slots mit Freispielen kann man den Bonus kaufen.
