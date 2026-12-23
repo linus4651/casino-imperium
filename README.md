@@ -10,6 +10,7 @@ Ein Idle-Spiel im Browser: Vom Hinterzimmer aus baust du ein Casino-Imperium auf
 - Neue Standorte (Hafenstadt, Wüstenstadt, Inselparadies, Metropole) kaufen und zwischen ihnen wechseln, alle verdienen gleichzeitig.
 - Das Casino steht in 3D-Optik vor dir. Jede Stadt hat einen eigenen Stil: Kleinstadt, Hafenstadt, Wüstenstadt, Inselparadies, Metropole und Maasstadt.
 - Jedes Casino lässt sich öffnen und schließen. Geschlossen gibt es keine Gäste und keine Einnahmen.
+- Benno Brecheisen, ein Schutzgeld-Erpresser, holt sich alle 8 bis 15 Minuten ein Viertel vom Bargeld. 30 Sekunden vorher kommt eine Warnung, damit du dein Geld noch investieren kannst.
 - Zwei Turm-Spiele (Gipfelstürmer, Zauberturm) mit Gewinn-Turm und Sonderspielen. Nach jedem Gewinn: annehmen oder weiterspielen und verdoppeln.
 - Bei den Slots gibt es Auto-Spin, und bei allen Slots mit Freispielen kann man den Bonus kaufen.
 - Gäste spielen live an deinen Automaten und Tischen, ein Live-Ticker zeigt, was gerade passiert.
