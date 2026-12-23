@@ -9,6 +9,7 @@ Ein Idle-Spiel im Browser: Vom Hinterzimmer aus baust du ein Casino-Imperium auf
 - Das Casino wird in 8 Stufen ausgebaut, vom Hinterzimmer bis zum Mega-Resort, mit mehr Platz und neuen Geräten.
 - Neue Standorte (Hafenstadt, Wüstenstadt, Inselparadies, Metropole) kaufen und zwischen ihnen wechseln, alle verdienen gleichzeitig.
 - Das Casino steht in 3D-Optik vor dir. Jede Stadt hat einen eigenen Stil: Kleinstadt, Hafenstadt, Wüstenstadt, Inselparadies und Metropole.
+- Jedes Casino lässt sich öffnen und schließen. Geschlossen gibt es keine Gäste und keine Einnahmen.
 - Gäste spielen live an deinen Automaten und Tischen, ein Live-Ticker zeigt, was gerade passiert.
 - Zehn Slot-Automaten zur Auswahl (Klassik 777, Fruchtfest, Pharaos Gold, Tiefsee-Schatz, Goldrausch, Sternenfahrt, Diamant-Rausch, Book of Zorn, Le Basdard, Drachenhort), mit Wilds, Freispielen, einem Bücher-Slot mit Spezialsymbol, einem Kaskaden-Slot mit Goldfeldern und Tresor und einem Slot mit wechselnden Walzenhöhen und bis zu 117.649 Gewinnwegen.
 - Würfeltisch (Craps), europäisches Roulette, Blackjack (mit Teilen) und Poker (Casino Hold’em gegen die Bank) selbst spielen, mit dem Geld aus deinem Casino. Freigeschaltet, sobald der passende Automat oder Tisch steht.
