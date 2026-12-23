@@ -162,6 +162,13 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 .slotm.ways .sc{flex:1 1 0;min-height:0;display:grid;place-items:center;padding:1px}
 .slotm.ways .sc svg{height:100%;width:auto;max-width:100%;max-height:none}
 .wways{text-align:center;font-weight:800;color:#ffd23f;margin-top:8px;font-size:18px}
+.sauto{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;margin:12px auto 0;color:var(--dim);font-weight:600}
+.chip{font:700 14px Outfit,sans-serif;color:var(--gold);background:#0b3a26;border:1.5px solid var(--gold2);border-radius:99px;padding:6px 12px;cursor:pointer}
+.chip:disabled{opacity:.45;cursor:default}
+.chip.stop{background:#5a0f1c;border-color:#ff6b7d;color:#ffd0d6}
+.btn.buy{display:block;margin:12px auto 0;background:linear-gradient(135deg,#7b3fe4,#e5398f);color:#fff;border:none;box-shadow:0 4px 14px #e5398f55}
+.btn.buy b{margin-left:6px}
+.btn.buy:disabled{opacity:.45;box-shadow:none}
 .fsb{margin-top:10px;text-align:center;font-weight:800;color:#fff3c4;background:#0007;border-radius:10px;padding:6px}
 .swl{text-align:center;color:var(--dim);min-height:1.5em;margin:0}
 .back{margin-bottom:12px;min-height:44px}
@@ -763,7 +770,7 @@ const openGame=g=>{
  if(g==='roul')rlBoardUpd();
  $('game').hidden=false;document.body.style.overflow='hidden';updBet();$('gclose').focus();
 };
-const closeGame=()=>{if(rl.spin||slotBusy||crBusy||sfree>0)return;game=null;$('game').hidden=true;document.body.style.overflow='';render()};
+const closeGame=()=>{if(rl.spin||slotBusy||crBusy||sfree>0)return;autoN=0;game=null;$('game').hidden=true;document.body.style.overflow='';render()};
 $('gclose').addEventListener('click',closeGame);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&game&&$('modal').style.display!=='flex')closeGame()});
 
@@ -774,6 +781,7 @@ const updBet=()=>{
  $('gbal').textContent=eur(S.m);
  const bv=$('betv');if(!bv)return;
  S.bet=Math.max(1,Math.floor(S.bet||1));bv.textContent=eur(S.bet);bv.classList.toggle('low',S.bet>S.m);
+ if(game==='slots'&&typeof updAuto==='function')updAuto();
 };
 $('gbody').addEventListener('click',e=>{
  const b=e.target.closest('[data-b]');if(!b)return;
@@ -794,22 +802,22 @@ const SLOTS=[
   sym:[['seven',1,[110]],['dia',2,[55]],['bell',3,[28]],['bar',4,[14]],['cherry',5,[8]]],col:['#d1213b','#f2c14e','#3a0812']},
  {id:'frucht',n:'Fruchtfest',d:'Saftige Früchte auf 5 Walzen, oft kleine Gewinne. Der Stern ist Wild.',vol:1,reels:5,lines:L5,wild:'star',
   sym:[['cherry',9,[7,18,55]],['lemon',9,[7,18,55]],['orange',8,[11,30,90]],['grape',6,[15,45,145]],['melon',5,[18,55,220]],['bell',3,[30,110,440]],['seven',2,[55,220,1100]],['star',2,[55,220,1100]]],col:['#ff8c1a','#2e9d4a','#5a1a0a']},
- {id:'pharao',n:'Pharaos Gold',d:'Schätze aus der Wüste. Drei Pyramiden bringen 10 Freispiele mit doppeltem Gewinn.',vol:2,reels:5,lines:L5,wild:'sun',scatter:'pyramid',
+ {id:'pharao',buy:17,n:'Pharaos Gold',d:'Schätze aus der Wüste. Drei Pyramiden bringen 10 Freispiele mit doppeltem Gewinn.',vol:2,reels:5,lines:L5,wild:'sun',scatter:'pyramid',
   sym:[...RY([11,10,9,8,7],[[6,18,60],[6,18,60],[9,25,75],[9,30,90],[12,36,120]]),['ankh',4,[18,60,250]],['eye',3,[25,90,360]],['scarab',2,[36,150,750]],['sun',2,[60,300,1500]],['pyramid',2.2,[6,30,150]]],col:['#c8922c','#1a3a6e','#2a1a08']},
- {id:'tiefsee',n:'Tiefsee-Schatz',d:'Tauch nach Perlen. Die Perle ist Wild, drei Schatztruhen starten Freispiele.',vol:2,reels:5,lines:L5,wild:'pearl',scatter:'chest',
+ {id:'tiefsee',buy:17,n:'Tiefsee-Schatz',d:'Tauch nach Perlen. Die Perle ist Wild, drei Schatztruhen starten Freispiele.',vol:2,reels:5,lines:L5,wild:'pearl',scatter:'chest',
   sym:[...RY([11,10,9,8,7],[[6,18,60],[6,18,60],[9,25,75],[9,30,90],[12,36,120]]),['shell',4,[18,60,250]],['starfish',3,[25,90,360]],['fish',2,[36,150,750]],['pearl',2,[60,300,1500]],['chest',2.2,[6,30,150]]],col:['#1f6fa0','#19b3c4','#06222e']},
- {id:'westen',n:'Goldrausch',d:'Wilder Westen: Der Sheriffstern ist Wild, drei Geldsäcke bringen Freispiele.',vol:2,reels:5,lines:L5,wild:'sheriff',scatter:'bag',
+ {id:'westen',buy:17,n:'Goldrausch',d:'Wilder Westen: Der Sheriffstern ist Wild, drei Geldsäcke bringen Freispiele.',vol:2,reels:5,lines:L5,wild:'sheriff',scatter:'bag',
   sym:[...RY([11,10,9,8,7],[[6,18,60],[6,18,60],[9,25,75],[9,30,90],[12,36,120]]),['shoe',4,[18,60,250]],['hat',3,[25,90,360]],['nugget',2,[36,150,750]],['sheriff',2,[60,300,1500]],['bag',2.2,[6,30,150]]],col:['#a8551b','#e0a050','#2a160c']},
- {id:'sterne',n:'Sternenfahrt',d:'Ab ins All. Der Komet ist Wild, drei UFOs starten Freispiele.',vol:2,reels:5,lines:L5,wild:'comet',scatter:'ufo',
+ {id:'sterne',buy:17,n:'Sternenfahrt',d:'Ab ins All. Der Komet ist Wild, drei UFOs starten Freispiele.',vol:2,reels:5,lines:L5,wild:'comet',scatter:'ufo',
   sym:[...RY([11,10,9,8,7],[[6,18,60],[6,18,60],[9,25,75],[9,30,90],[12,36,120]]),['moon',4,[18,60,250]],['planet',3,[25,90,360]],['rocket',2,[36,150,750]],['comet',2,[60,300,1500]],['ufo',2.2,[6,30,150]]],col:['#3a3f9e','#e5398f','#0b1030']},
  {id:'diamant',n:'Diamant-Rausch',d:'Selten, aber groß: 3 Walzen, 5 Linien und ein Wild, das Gewinne verdoppelt.',vol:3,reels:3,lines:L3,wild:'bigdia',wmul:2,
   sym:[['blank',8,[0]],['ruby',3,[11]],['emerald',3,[19]],['dia',2,[36]],['crown',1.2,[140]],['bigdia',0.8,[360]]],col:['#7a0f3a','#f2c14e','#1a0610']},
- {id:'zorn',n:'Book of Zorn',kind:'book',d:'Das Zauberbuch ist Wild und Bonus. Drei Bücher bringen 10 Freispiele mit einem Spezialsymbol, das ganze Walzen füllt.',vol:3,reels:5,lines:L5,wild:'book',scatter:'book',fmul:1,
+ {id:'zorn',buy:33.5,n:'Book of Zorn',kind:'book',d:'Das Zauberbuch ist Wild und Bonus. Drei Bücher bringen 10 Freispiele mit einem Spezialsymbol, das ganze Walzen füllt.',vol:3,reels:5,lines:L5,wild:'book',scatter:'book',fmul:1,
   sym:[...RY([10,10,9,8,7],[[5,14,48],[5,14,48],[8,21,66],[8,24,76],[9,28,95]]),['kerze',4,[14,48,190]],['trank',3,[19,71,285]],['rabe',2,[28,120,570]],['zorn',1.6,[48,240,1200]],['book',1.97,[2,20,200]]],col:['#4a1a6e','#ff7a1a','#12061e']},
- {id:'basdard',n:'Le Basdard',kind:'heist',d:'Ein Meisterdieb in Paris. Gewinnfelder werden golden, der Tresor macht aus Gold Münzen. Vier Steckbriefe bringen Freispiele.',vol:3,reels:6,rows:5,scatter:'wanted',vault:'tresor',fmul:1,tags:'6×5 Felder · Gewinne überall · Kaskaden · Freispiele',
+ {id:'basdard',buy:17.5,n:'Le Basdard',kind:'heist',d:'Ein Meisterdieb in Paris. Gewinnfelder werden golden, der Tresor macht aus Gold Münzen. Vier Steckbriefe bringen Freispiele.',vol:3,reels:6,rows:5,scatter:'wanted',vault:'tresor',fmul:1,tags:'6×5 Felder · Gewinne überall · Kaskaden · Freispiele',
   sym:[['pik',8,[.6,1.6,4.5]],['herz',8,[.6,1.6,4.5]],['karo',8,[.8,2.2,5.5]],['kreuz',8,[.8,2.2,5.5]],['ring',7,[1.3,4.5,11]],['goldbar',6,[2.2,5.5,16]],['mask',5,[3.3,9,27]],['dieb',4,[5.5,22,55]],['tresor',.1,[]],['wanted',1.45,[3,10,50]]],
   coins:[[.1,30],[.25,25],[.5,18],[1,12],[2.5,8],[5,4],[10,2],[25,1]],col:['#1d3b8a','#d1213b','#0b1230']},
- {id:'drache',n:'Drachenhort',kind:'ways',nw:1,d:'Jede Walze zeigt 2 bis 7 Symbole, das ergibt bis zu 117.649 Gewinnwege. Kaskaden, und in den Freispielen steigt der Multiplikator immer weiter.',vol:3,reels:6,hmin:2,hmax:7,wild:'feuer',scatter:'hort',fmul:1,free:12,tags:'6 Walzen · bis zu 117.649 Wege · Kaskaden · Freispiele',
+ {id:'drache',buy:65.5,n:'Drachenhort',kind:'ways',nw:1,d:'Jede Walze zeigt 2 bis 7 Symbole, das ergibt bis zu 117.649 Gewinnwege. Kaskaden, und in den Freispielen steigt der Multiplikator immer weiter.',vol:3,reels:6,hmin:2,hmax:7,wild:'feuer',scatter:'hort',fmul:1,free:12,tags:'6 Walzen · bis zu 117.649 Wege · Kaskaden · Freispiele',
   sym:[...RY([9,9,8,8,7],[[.02,.04,.09,.18],[.02,.04,.09,.18],[.025,.05,.1,.22],[.035,.07,.13,.26],[.035,.07,.18,.35]]),['kelch',5,[.045,.09,.22,.45]],['schwert',4,[.05,.1,.35,.65]],['ei',3,[.07,.18,.45,.9]],['drache',2,[.1,.22,.65,1.3]],['feuer',.8,[]],['hort',1.11,[2,5,10]]],col:['#8e1b1b','#f2a33a','#1a0606']}
 ];
 const FREE=10,FMUL=2;
@@ -998,17 +1006,51 @@ const slotGameHTML=g=>{
  <p id="gmsg" class="gmsg">${intro}</p>
  <p class="swl" id="swl"></p>
  ${betBox()}<button class="btn go" id="sspin">Drehen</button>
- <details class="ptab"><summary>Gewinntabelle</summary><p class="rule" style="text-align:left">${rule}</p><div class="pay">${pays}</div></details>`;
+ <div class="sauto" id="sauto"></div>
+ ${g.buy?`<button class="btn buy" id="sbuy" data-buy="1"></button>`:''}
+ <details class="ptab"><summary>Gewinntabelle</summary><p class="rule" style="text-align:left">${rule}${g.buy?` Bonus kaufen: Für das ${nf(g.buy)}-Fache deines Einsatzes startest du sofort ${g.free||FREE} Freispiele.`:''}</p><div class="pay">${pays}</div></details>`;
 };
 const sleep=ms=>new Promise(r=>setTimeout(r,RM()?Math.min(ms,120):ms));
 const cellEl=(c,r)=>$('c'+c+r);
 const showGrid=(g,grid)=>grid.forEach((col,c)=>col.forEach((id,r)=>{const el=cellEl(c,r);if(el)el.innerHTML=svgS(id)}));
 const fsbHTML=g=>g.kind==='ways'?`Multiplikator ×${wSt.mult}`:g.kind==='book'?`Spezialsymbol ${svgS(bSp)} ${SN[bSp]}`:g.kind==='heist'?`Goldfelder: ${hGold.size}`:`Gewinne ×${FMUL}`;
+let autoN=0;
+const updAuto=()=>{
+ const el=$('sauto');if(!el)return;
+ el.innerHTML=autoN>0?`<span>Auto-Spin läuft: noch ${autoN}</span><button class="chip stop" data-auto="0">Stopp</button>`
+  :`<span>Auto-Spin</span>${[10,25,50,100].map(n=>`<button class="chip" data-auto="${n}">${n}×</button>`).join('')}`;
+ el.querySelectorAll('[data-auto]').forEach(b=>{if(b.dataset.auto!=='0')b.disabled=slotBusy||sfree>0});
+ const bb=$('sbuy');
+ if(bb&&sg?.buy){const k=sg.buy*S.bet;bb.innerHTML=`Bonus kaufen <b>${eur(k)}</b>`;bb.disabled=slotBusy||sfree>0||autoN>0||k>S.m}
+};
+const stopAuto=()=>{autoN=0;updAuto()};
+const autoNext=()=>{
+ if(autoN<=0)return;
+ setTimeout(()=>{
+  if(autoN<=0||game!=='slots'||!sg||slotBusy||sfree>0)return;
+  if(S.bet>S.m){stopAuto();msg('Auto-Spin gestoppt: Das Geld reicht nicht mehr.','lose');return}
+  autoN--;updAuto();slotSpin(false);
+ },RM()?350:650);
+};
+const buyBonus=()=>{
+ const g=sg;if(!g?.buy||slotBusy||sfree>0)return;
+ const k=g.buy*S.bet;if(k>S.m){msg('Für den Bonus reicht dein Geld nicht. Setz weniger ein.','lose');return}
+ ask('Bonus kaufen?',`Für ${eur(k)} (${nf(g.buy)}× Einsatz) startest du sofort ${g.free||FREE} Freispiele mit ${eur(S.bet)} Einsatz.`,()=>{
+  if(sg!==g||slotBusy||sfree>0||S.m<k)return;
+  stopAuto();S.m-=k;S.gl+=k;sfWin=0;sfBet=S.bet;sfree=g.free||FREE;
+  if(g.kind==='book')bSp=bookPick(g);if(g.kind==='heist')hGold=new Set();if(g.kind==='ways')wSt={mult:1};
+  document.querySelectorAll('#gbody .sc').forEach(el=>{el.classList.remove('hit','exp','gold');el.querySelector('.coin')?.remove()});
+  const fb=$('fsb');if(fb){fb.hidden=false;fb.innerHTML=`Freispiele: noch ${sfree} · bisher ${eur(0)} · ${fsbHTML(g)}`}
+  msg(`Bonus gekauft! ${sfree} Freispiele`+(g.kind==='book'?`, Spezialsymbol: ${SN[bSp]}`:''),'win');
+  slotBusy=true;$('sspin').disabled=true;updAuto();updBet();draw();
+  setTimeout(()=>{slotBusy=false;slotSpin(true)},RM()?300:1400);
+ });
+};
 const slotSpin=async free=>{
  if(slotBusy||!sg)return;
  const g=sg,R=ROWS(g),fm=g.fmul??FMUL;let bet;
- if(free)bet=sfBet;else{bet=S.bet;if(bet>S.m){noMoney();return}S.m-=bet;S.gl+=bet;sfWin=0}
- slotBusy=true;$('sspin').disabled=true;
+ if(free)bet=sfBet;else{bet=S.bet;if(bet>S.m){noMoney();stopAuto();return}S.m-=bet;S.gl+=bet;sfWin=0}
+ slotBusy=true;$('sspin').disabled=true;updAuto();
  document.querySelectorAll('#gbody .sc').forEach(el=>{el.classList.remove('hit','exp');el.querySelector('.coin')?.remove();if(!free)el.classList.remove('gold')});
  $('swl').textContent='';msg(free?'Freispiel …':'…');
  // decide the outcome first, then show it
@@ -1071,12 +1113,16 @@ const slotSpin=async free=>{
  const fb=$('fsb');
  if(sfree>0){if(fb){fb.hidden=false;fb.innerHTML=`Freispiele: noch ${sfree} · bisher ${eur(sfWin)} · ${fsbHTML(g)}`}setTimeout(()=>{slotBusy=false;slotSpin(true)},RM()?400:(res.free&&!free?1800:1100));updBet();draw();return}
  if(free){if(fb){fb.hidden=false;fb.textContent=`Freispiele vorbei: insgesamt ${eur(sfWin)}`}msg('Freispiele gewonnen: '+eur(sfWin),sfWin?'win':'')}
- slotBusy=false;if($('sspin'))$('sspin').disabled=false;updBet();draw();save();
+ slotBusy=false;if($('sspin'))$('sspin').disabled=false;updBet();updAuto();draw();save();
+ autoNext();
 };
 $('gbody').addEventListener('click',e=>{
  if(game!=='slots')return;
  const s=e.target.closest('[data-s]');
- if(s){if(slotBusy||sfree>0)return;sg=s.dataset.s==='lobby'?null:SLOTS.find(g=>g.id===s.dataset.s);$('gbody').innerHTML=slotsHTML();updBet();$('game').scrollTop=0;return}
+ if(s){if(slotBusy||sfree>0)return;autoN=0;sg=s.dataset.s==='lobby'?null:SLOTS.find(g=>g.id===s.dataset.s);$('gbody').innerHTML=slotsHTML();updBet();updAuto();$('game').scrollTop=0;return}
+ const au=e.target.closest('[data-auto]');
+ if(au){const n=+au.dataset.auto;if(!n){stopAuto();return}if(slotBusy||sfree>0)return;autoN=n;autoN--;updAuto();slotSpin(false);return}
+ if(e.target.closest('[data-buy]')){buyBonus();return}
  if(e.target.closest('#sspin'))slotSpin(false);
 });
 
@@ -1331,6 +1377,7 @@ $('gbody').addEventListener('click',e=>{
 
 /* ---------- news for players: add a new entry at the top for every update ---------- */
 const NEWS=[
+ {v:'6.4',d:'23.12.2026',t:'Auto-Spin und Bonus kaufen',i:['Bei allen Slots gibt es jetzt Auto-Spin: Wähl 10, 25, 50 oder 100 Drehs und lehn dich zurück. Mit „Stopp“ hörst du jederzeit auf, und wenn das Geld nicht mehr reicht, stoppt es von selbst.','Bei allen Slots mit Freispielen kannst du den Bonus kaufen und sofort mit den Freispielen starten. Der Preis steht auf dem Knopf und passt sich deinem Einsatz an.','Ein gekaufter Bonus zahlt im Schnitt genauso viel zurück wie normales Spielen, etwa 95 %. Er geht nur schneller und schwankt mehr.']},
  {v:'6.3',d:'23.12.2026',t:'Öffnen und schließen',i:['Du kannst jedes Casino jetzt öffnen und schließen: mit dem Leuchtschild „Open“ oben links im Casino oder mit dem Knopf im Seitenfeld.','Ein geschlossenes Casino bringt kein Geld, auch nicht, während du weg bist. Die Gäste gehen nach Hause und das Licht wird gedimmt.','Deine anderen Standorte verdienen weiter. Oben bei den Städten siehst du, welche gerade zu sind.']},
  {v:'6.2',d:'23.12.2026',t:'Neuer Slot: Drachenhort',i:['Neu: Drachenhort. Jede der 6 Walzen zeigt bei jedem Dreh 2 bis 7 Symbole. So gibt es bis zu 117.649 Wege zu gewinnen, und du musst nur auf benachbarten Walzen von links treffen, egal in welcher Reihe.','Gewinnsymbole verschwinden, neue fallen nach. So kann ein Dreh mehrmals gewinnen.','Vier Goldhorte bringen 12 Freispiele, jeder weitere 2 mehr. In den Freispielen steigt der Multiplikator nach jedem Gewinn und bleibt bis zum Schluss.']},
  {v:'6.1',d:'23.12.2026',t:'Zwei neue Slots und Geräte in 3D',i:['Neu: Book of Zorn. Das Zauberbuch ist Wild und Bonus zugleich. Drei Bücher bringen 10 Freispiele. Dabei wird ein Symbol zum Spezialsymbol und füllt ganze Walzen aus.','Neu: Le Basdard. Ein Meisterdieb in Paris auf 6 Walzen und 5 Reihen. Ab 8 gleichen Symbolen gewinnst du, Gewinnsymbole verschwinden und neue fallen nach. Jedes Gewinnfeld wird golden, und der Tresor verwandelt Gold in Münzen. Vier Steckbriefe bringen Freispiele, bei denen das Gold liegen bleibt.','Beim Antippen eines Geräts und bei der Auswahl für freie Plätze siehst du alle Automaten und Tische jetzt auch in 3D.']},

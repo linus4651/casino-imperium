@@ -8,4 +8,5 @@ Ein Idle-Browserspiel in einer einzigen Datei, `index.html` (deutsch). Es läuft
 - **Der Entwickler heißt Linus.** So wird er im Spiel genannt (Fußzeile, Neuigkeiten) und in der README.
 - Gespeicherte Spielstände (`localStorage`-Schlüssel `casino-imperium-v2`) müssen nach einem Update weiter laden. Neue Felder bekommen in `fresh()` einen Standardwert und werden in `load()` übernommen.
 - Slot-Automaten (`SLOTS` in `index.html`) sollen im Schnitt etwa 95 % zurückzahlen. Wer Gewichte oder Gewinne ändert, prüft das mit einer Simulation über rund eine Million Drehs, auch mit Freispielen.
+- Bonus-Kauf-Preise (`buy` in `SLOTS`, als Vielfaches des Einsatzes) sind so gewählt, dass ein gekaufter Bonus im Schnitt etwa 95 % zurückzahlt. Wer einen Slot mit Freispielen ändert, simuliert auch den Wert einer gekauften Freispielrunde neu und passt den Preis an.
 - Pushen: direkt auf `main`, außer Linus wünscht einen Pull Request.
