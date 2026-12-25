@@ -169,6 +169,13 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 .slotm.ways .scol{display:flex;flex-direction:column;gap:2px;min-height:0}
 .slotm.ways .sc{flex:1 1 0;min-height:0;display:grid;place-items:center;padding:1px}
 .slotm.ways .sc svg{height:100%;width:auto;max-width:100%;max-height:none}
+.slotm.ways .scol.spin{overflow:hidden;display:block}
+.strip{display:flex;flex-direction:column;animation:roll .3s linear infinite;will-change:transform}
+.slotm.ways .strip .sc{flex:none;height:var(--ch);padding:2px;opacity:.85}
+@keyframes roll{to{transform:translateY(-50%)}}
+.slotm.ways .scol.land .sc{animation:land .28s ease-out}
+@keyframes land{from{transform:translateY(-18px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.strip,.slotm.ways .scol.land .sc{animation:none}}
 .wways{text-align:center;font-weight:800;color:#ffd23f;margin-top:8px;font-size:18px}
 .sauto{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;margin:12px auto 0;color:var(--dim);font-weight:600}
 .chip{font:700 14px Outfit,sans-serif;color:var(--gold);background:#0b3a26;border:1.5px solid var(--gold2);border-radius:99px;padding:6px 12px;cursor:pointer}
@@ -268,7 +275,19 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 .cell.red{background:#c4122c}.cell.black{background:#1b1b1b}.cell.zero{background:#1d8a4e}
 .cell.colb{font-size:14px;color:var(--gold)}
 .cell.win{outline:4px solid var(--gold);outline-offset:-2px}
-.cell .ch{position:absolute;top:-7px;right:-5px;z-index:1;background:var(--gold);color:#2a1a00;border-radius:999px;font-size:12px;line-height:1.3;padding:1px 6px;border:2px solid #fff;pointer-events:none;white-space:nowrap}
+.cell .ch,.hot .ch{position:absolute;top:-7px;right:-5px;z-index:1;background:var(--gold);color:#2a1a00;border-radius:999px;font-size:12px;line-height:1.3;padding:1px 6px;border:2px solid #fff;pointer-events:none;white-space:nowrap}
+.board{position:relative;isolation:isolate}
+.hot{position:absolute;z-index:2;width:20px;height:20px;margin:-10px 0 0 -10px;padding:0;border:none;border-radius:50%;background:none;cursor:pointer;visibility:hidden}
+.board.ready .hot{visibility:visible}
+.hot::after{content:'';position:absolute;inset:6px;border-radius:50%;background:#ffffff59;transition:background .15s}
+.hot:hover::after,.hot:focus-visible::after{background:var(--gold);inset:3px}
+.hot .ch{top:50%;left:50%;right:auto;transform:translate(-50%,-50%);z-index:3}
+.hot.won .ch{background:#3ddc84;box-shadow:0 0 10px #3ddc84}
+.rh{margin:14px 0 6px}
+.anns{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ann{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid #ffffff33;background:#0e5a3a;color:#fff;cursor:pointer;font:inherit}
+.ann b{font-size:15px}.ann small{font-size:12px;opacity:.8}
+.ann:hover{border-color:var(--gold)}.ann[aria-pressed=true]{border-color:var(--gold);background:#5a4a10;box-shadow:0 0 0 2px var(--gold)}
 .outs{display:grid;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
 .cell.o{grid-column:auto;grid-row:auto;font-size:15px;background-color:#0e5a3a}
 .cell.o.red{background:#c4122c}.cell.o.black{background:#1b1b1b}
@@ -853,7 +872,7 @@ const openGame=g=>{
  if(g==='bj')bjDraw();
  if(g==='poker')pkDraw();
  if(g==='dice')crDraw();
- if(g==='roul')rlBoardUpd();
+ if(g==='roul'){rlBoardUpd();requestAnimationFrame(rlLayout)}
  $('game').hidden=false;document.body.style.overflow='hidden';updBet();$('gclose').focus();
 };
 const closeGame=()=>{if(rl.spin||slotBusy||crBusy||sfree>0||riskBusy)return;if(riskAmt>0)collectRisk();autoN=0;game=null;$('game').hidden=true;document.body.style.overflow='';render()};
@@ -1215,7 +1234,7 @@ const slotSpin=async(free,viaAuto)=>{
  await new Promise(done=>{let t=0;const stop=c=>RM()?1:6+c*3,end=stop(g.reels-1);
   const iv=setInterval(()=>{t++;
    for(let c=0;c<g.reels;c++){if(t>stop(c))continue;
-    if(g.kind==='ways'){const el=$('r'+c);if(el)el.innerHTML=colHTML(c,t===stop(c)?grid[c]:Array.from({length:g.hmin+Math.floor(Math.random()*(g.hmax-g.hmin+1))},()=>waysPick(g,c)));continue}
+    if(g.kind==='ways'){const el=$('r'+c);if(!el)continue;if(t===stop(c)){el.classList.remove('spin');el.innerHTML=colHTML(c,grid[c]);el.classList.add('land')}else if(t===1){const h=el.clientHeight,a=Array.from({length:6},()=>waysPick(g,c));el.classList.remove('land');el.classList.add('spin');el.innerHTML=`<div class="strip" style="--ch:${(h/5).toFixed(1)}px;animation-delay:-${(Math.random()*.3).toFixed(2)}s">${[...a,...a].map(id=>`<div class="sc">${svgS(id)}</div>`).join('')}</div>`}continue}
     for(let r=0;r<R;r++){const el=cellEl(c,r);if(el)el.innerHTML=svgS(t===stop(c)?grid[c][r]:pick((free&&g.kind==='meter'?noMeter(g):g).sym))}}
    if(t>=end){clearInterval(iv);done()}},60)});
  const mark=(cells,cl)=>cells.forEach(([c,r])=>cellEl(c,r)?.classList.add(cl));
@@ -1227,7 +1246,7 @@ const slotSpin=async(free,viaAuto)=>{
    run++;mark(st.hit,'hit');msg((run>1?`Kaskade ${run}! `:'')+eur(st.m*bet)+(st.mult>1?` (×${st.mult})`:''),'win');
    if(free){const fb=$('fsb');if(fb)fb.innerHTML=`Freispiele: noch ${sfree} · bisher ${eur(sfWin)} · Multiplikator ×${st.mult+1}`}
    await sleep(800);
-   res.steps[i+1].grid.forEach((col,c)=>{const el=$('r'+c);if(el)el.innerHTML=colHTML(c,col)});await sleep(300);
+   res.steps[i+1].grid.forEach((col,c)=>{const el=$('r'+c);if(!el)return;const keep=new Set(st.hit.filter(h=>h[0]===c).map(h=>h[1]));if(!keep.size)return;el.classList.remove('land');void el.offsetWidth;el.innerHTML=colHTML(c,col);el.classList.add('land')});await sleep(350);
   }
   const last=res.steps[res.steps.length-1].grid;
   if(res.free)last.forEach((col,c)=>col.forEach((x,r)=>{if(x===g.scatter)cellEl(c,r)?.classList.add('hit')}));
@@ -1479,7 +1498,42 @@ const col=n=>n===0?'zero':REDS.has(n)?'red':'black';
 const OUT=[['d1','1–12',n=>n>=1&&n<=12,3],['d2','13–24',n=>n>=13&&n<=24,3],['d3','25–36',n=>n>=25,3],['low','1–18',n=>n>=1&&n<=18,2],['even','Gerade',n=>n>0&&n%2===0,2],['red','Rot',n=>REDS.has(n),2],['black','Schwarz',n=>n>0&&!REDS.has(n),2],['odd','Ungerade',n=>n%2===1,2],['high','19–36',n=>n>=19,2]];
 const COLB=[['c1',n=>n>0&&n%3===1],['c2',n=>n>0&&n%3===2],['c3',n=>n>0&&n%3===0]];
 const rl={bets:{},last:{},spin:false,rot:0,hist:[]};
-const rlHit=(k,n)=>{if(k[0]==='n')return +k.slice(1)===n?36:0;const o=OUT.find(x=>x[0]===k);if(o)return o[2](n)?o[3]:0;const c=COLB.find(x=>x[0]===k);return c&&c[1](n)?3:0};
+const rlNC=new Map();
+const rlNums=k=>{if(rlNC.has(k))return rlNC.get(k);let a=[];
+ if(k[0]==='n')a=[+k.slice(1)];else if(k.startsWith('s:'))a=k.slice(2).split('-').map(Number);
+ else{const o=OUT.find(x=>x[0]===k),c=COLB.find(x=>x[0]===k),fn=o?o[2]:c?c[1]:null;if(fn)a=[...Array(37).keys()].filter(fn)}
+ rlNC.set(k,a);return a};
+// every bet pays 36 / (numbers covered), stake included: Plein 35:1, Cheval 17:1, Transversale 11:1, Carré 8:1, Sixain 5:1, Dutzend 2:1, einfache Chancen 1:1
+const rlHit=(k,n)=>{const a=rlNums(k);return a.includes(n)?36/a.length:0};
+const HOTS=(()=>{const h=[];
+ for(let n=1;n<=36;n++){if(n%3)h.push([n,n+1]);if(n<=33)h.push([n,n+3])}
+ for(let n=1;n<=34;n+=3)h.push([n,n+1,n+2]);
+ for(let n=1;n<=31;n+=3)h.push([n,n+1,n+2,n+3,n+4,n+5]);
+ for(let n=1;n<=32;n++)if(n%3)h.push([n,n+1,n+3,n+4]);
+ h.push([0,1],[0,2],[0,3],[0,1,2],[0,2,3],[0,1,2,3]);
+ return h})();
+const BETN={1:'Plein',2:'Cheval',3:'Transversale',4:'Carré',6:'Sixain'};
+const ANN=[
+ {k:'voisins',n:'Großes Spiel',d:'Nachbarn der Null · 17 Zahlen · 9 Chips',b:[['s:0-2-3',2],['s:4-7',1],['s:12-15',1],['s:18-21',1],['s:19-22',1],['s:32-35',1],['s:25-26-28-29',2]]},
+ {k:'tiers',n:'Kleine Serie',d:'Gegenüber der Null · 12 Zahlen · 6 Chips',b:[['s:5-8',1],['s:10-11',1],['s:13-16',1],['s:23-24',1],['s:27-30',1],['s:33-36',1]]},
+ {k:'orph',n:'Orphelins',d:'Die Waisen · 8 Zahlen · 5 Chips',b:[['n1',1],['s:6-9',1],['s:14-17',1],['s:17-20',1],['s:31-34',1]]},
+ {k:'zero',n:'Zero-Spiel',d:'Rund um die Null · 7 Zahlen · 4 Chips',b:[['s:0-3',1],['s:12-15',1],['s:32-35',1],['n26',1]]}];
+const nbOf=n=>{const i=WH.indexOf(n);return [-2,-1,0,1,2].map(d=>WH[(i+d+37)%37])};
+const rlLayout=()=>{
+ const bd=document.querySelector('#gbody .board');if(!bd)return;
+ const br=bd.getBoundingClientRect(),C={};
+ for(let n=1;n<=36;n++){const r=bd.querySelector(`[data-r="n${n}"]`).getBoundingClientRect();C[n]=[r.left-br.left-bd.clientLeft+r.width/2,r.top-br.top-bd.clientTop+r.height/2]}
+ const M=(...p)=>[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length];
+ const E=(n,aw)=>[C[n][0]-(C[aw][0]-C[n][0])/2,C[n][1]-(C[aw][1]-C[n][1])/2];
+ const Z=p=>[p[0]-(C[4][0]-C[1][0])/2,p[1]-(C[4][1]-C[1][1])/2];
+ for(const el of bd.querySelectorAll('.hot')){const a=rlNums(el.dataset.r);let pt;
+  if(a[0]===0)pt=a.length===2?Z(C[a[1]]):a.length===4?Z(E(1,2)):Z(M(C[a[1]],C[a[2]]));
+  else if(a.length===3)pt=E(a[0],a[1]);
+  else if(a.length===6)pt=M(E(a[0],a[1]),E(a[3],a[4]));
+  else pt=M(...a.map(n=>C[n]));
+  el.style.left=pt[0].toFixed(1)+'px';el.style.top=pt[1].toFixed(1)+'px'}
+ bd.classList.add('ready')};
+addEventListener('resize',()=>{if(game==='roul')rlLayout()});
 const wheelSVG=()=>{const a=360/37,R=Math.PI/180;let s='';
  WH.forEach((n,i)=>{const a0=((i-.5)*a-90)*R,a1=((i+.5)*a-90)*R,P=(r,t)=>`${(r*Math.cos(t)).toFixed(2)} ${(r*Math.sin(t)).toFixed(2)}`;
   s+=`<path d="M${P(90,a0)} L${P(146,a0)} A146 146 0 0 1 ${P(146,a1)} L${P(90,a1)} A90 90 0 0 0 ${P(90,a0)}Z" fill="${n===0?'#1d8a4e':REDS.has(n)?'#c4122c':'#1b1b1b'}" stroke="#c8922c" stroke-width="1"/><text transform="rotate(${i*a}) translate(0 -127)" text-anchor="middle" dominant-baseline="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="13" fill="#fff">${n}</text>`});
@@ -1488,14 +1542,17 @@ const roulHTML=()=>{
  const cells=[`<button class="cell zero" data-r="n0" style="--vc:1/span 3;--vr:1;--hc:1;--hr:1/span 3">0</button>`];
  for(let n=1;n<=37-1;n++)cells.push(`<button class="cell ${col(n)}" data-r="n${n}" style="--vc:${(n-1)%3+1};--vr:${Math.ceil(n/3)+1};--hc:${Math.ceil(n/3)+1};--hr:${3-(n-1)%3}">${n}</button>`);
  COLB.forEach(([k],i)=>cells.push(`<button class="cell colb" data-r="${k}" style="--vc:${i+1};--vr:14;--hc:14;--hr:${3-i}">2:1</button>`));
+ HOTS.forEach(a=>cells.push(`<button class="hot" data-r="s:${a.join('-')}" aria-label="${BETN[a.length]} ${a.join(', ')}"></button>`));
  return `<div class="rtop">${wheelSVG()}<div><div class="res" id="rres">?</div><p class="sub">Letzte Zahlen</p><div class="hist" id="rhist"></div></div></div>
- <p id="gmsg" class="gmsg">Tippe auf Felder, um Chips zu setzen, dann drehen.</p>
+ <p id="gmsg" class="gmsg">Tippe auf Felder oder auf die Punkte zwischen den Feldern, um Chips zu setzen, dann drehen.</p>
  ${betBox('Chip-Wert')}
  <div class="board">${cells.join('')}</div>
  <div class="outs">${OUT.map(o=>`<button class="cell o ${o[0]==='red'?'red':o[0]==='black'?'black':''}" data-r="${o[0]}">${o[1]}</button>`).join('')}</div>
+ <h4 class="rh">Kesselspiele</h4>
+ <div class="anns">${ANN.map(a=>`<button class="ann" data-ann="${a.k}"><b>${a.n}</b><small>${a.d}</small></button>`).join('')}<button class="ann" id="rnb" aria-pressed="false"><b>Nachbarn</b><small>Zahl antippen: sie und je 2 Nachbarn im Kessel · 5 Chips</small></button></div>
  <p class="sub" id="rsum"></p>
  <div class="btns"><button class="btn" id="rspin">Drehen</button><button class="btn ghost" id="rclr">Chips zurück</button><button class="btn ghost" id="ragain">Nochmal setzen</button></div>
- <p class="rule">Europäisches Roulette mit einer Null · Zahl 35 zu 1 · Dutzend und Kolonne 2 zu 1 · Rot, Schwarz, Gerade, Ungerade, 1–18, 19–36 je 1 zu 1</p>`;
+ <p class="rule">Europäisches Roulette mit einer Null. Zahl (Plein) 35 zu 1 · zwei Zahlen (Cheval, Punkt auf der Linie) 17 zu 1 · drei Zahlen (Transversale, Punkt am Rand der Reihe) 11 zu 1 · vier Zahlen (Carré, Punkt an der Ecke) 8 zu 1 · sechs Zahlen (Sixain, Punkt am Rand zwischen zwei Reihen) 5 zu 1 · Dutzend und Kolonne 2 zu 1 · Rot, Schwarz, Gerade, Ungerade, 1–18, 19–36 je 1 zu 1. Kesselspiele setzen mehrere Chips auf einmal auf die passenden Felder.</p>`;
 };
 const rlSum=b=>Object.values(b).reduce((a,v)=>a+v,0);
 const rlBoardUpd=()=>{
@@ -1507,14 +1564,19 @@ const rlBoardUpd=()=>{
 };
 $('gbody').addEventListener('click',e=>{
  if(game!=='roul')return;
+ const an=e.target.closest('[data-ann]');
+ if(an){if(rl.spin)return;const A=ANN.find(x=>x.k===an.dataset.ann),k=A.b.reduce((t,x)=>t+x[1],0);if(rlSum(rl.bets)+k*S.bet>S.m){noMoney();return}A.b.forEach(([key,m])=>rl.bets[key]=(rl.bets[key]||0)+m*S.bet);rlBoardUpd();msg(`${A.n}: ${k} Chips zu je ${eur(S.bet)} gesetzt.`);return}
+ if(e.target.closest('#rnb')){rl.nb=!rl.nb;$('rnb').setAttribute('aria-pressed',rl.nb);msg(rl.nb?'Nachbarn: Tippe jetzt auf eine Zahl.':'Nachbarn aus.');return}
  const cell=e.target.closest('[data-r]');
- if(cell){if(rl.spin)return;if(rlSum(rl.bets)+S.bet>S.m){noMoney();return}rl.bets[cell.dataset.r]=(rl.bets[cell.dataset.r]||0)+S.bet;rlBoardUpd();return}
+ if(cell){if(rl.spin)return;const k=cell.dataset.r;
+  if(rl.nb&&k[0]==='n'){const ns=nbOf(+k.slice(1));if(rlSum(rl.bets)+5*S.bet>S.m){noMoney();return}ns.forEach(n=>rl.bets['n'+n]=(rl.bets['n'+n]||0)+S.bet);rl.nb=false;$('rnb').setAttribute('aria-pressed','false');rlBoardUpd();msg(`Nachbarn: ${ns.join(', ')} mit je ${eur(S.bet)}.`);return}
+  if(rlSum(rl.bets)+S.bet>S.m){noMoney();return}rl.bets[k]=(rl.bets[k]||0)+S.bet;rlBoardUpd();return}
  if(e.target.closest('#rclr')){rl.bets={};rlBoardUpd();msg('Chips zurückgenommen.');return}
  if(e.target.closest('#ragain')){const s=rlSum(rl.last);if(rlSum(rl.bets)+s>S.m){noMoney();return}for(const k in rl.last)rl.bets[k]=(rl.bets[k]||0)+rl.last[k];rlBoardUpd();return}
  if(e.target.closest('#rspin')){
   const s=rlSum(rl.bets);if(!s||rl.spin)return;if(s>S.m){noMoney();return}
   S.m-=s;rl.spin=true;rlBoardUpd();msg('Rien ne va plus …');{const w=$('wheel').getBoundingClientRect();if(w.top<60||w.bottom>innerHeight)$('wheel').scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})}$('ball').setAttribute('opacity',0);
-  document.querySelectorAll('#gbody .cell.win').forEach(c=>c.classList.remove('win'));
+  document.querySelectorAll('#gbody .cell.win,#gbody .hot.won').forEach(c=>c.classList.remove('win','won'));
   const n=Math.floor(Math.random()*37),i=WH.indexOf(n),a=360/37;
   const from=rl.rot,to=Math.ceil(from/360)*360+360*5+((360-i*a)%360),dur=RM()?0:4200,t0=performance.now();
   const fin=()=>{
@@ -1523,6 +1585,7 @@ $('gbody').addEventListener('click',e=>{
    S.m+=win;pay(s,win);rl.last=rl.bets;rl.bets={};rl.spin=false;rl.hist=[n,...rl.hist].slice(0,12);
    const r=$('rres');if(r){r.textContent=n;r.className='res '+col(n)}
    document.querySelector(`#gbody [data-r="n${n}"]`)?.classList.add('win');
+   document.querySelectorAll('#gbody .hot').forEach(h=>h.classList.toggle('won',rlHit(h.dataset.r,n)>0&&rl.last[h.dataset.r]>0));
    msg(`${n} ${n===0?'Null':REDS.has(n)?'Rot':'Schwarz'}. `+(win?'Gewonnen: '+eur(win):'Diesmal nichts.'),win?'win':'lose');
    rlBoardUpd();updBet();draw();save();
   };
@@ -1533,6 +1596,7 @@ $('gbody').addEventListener('click',e=>{
 
 /* ---------- news for players: add a new entry at the top for every update ---------- */
 const NEWS=[
+ {v:'7.1',d:'25.12.2026',t:'Roulette wie im echten Casino, Drachenhort läuft rund',i:['Roulette: Du kannst jetzt zwischen die Felder setzen. Tippe auf die Punkte auf den Linien und Ecken: zwei Zahlen zahlen 17 zu 1, drei Zahlen 11 zu 1, vier Zahlen 8 zu 1 und sechs Zahlen 5 zu 1. Auch die Null kannst du mit 1, 2 und 3 kombinieren.','Neu beim Roulette sind die Kesselspiele: Großes Spiel, Kleine Serie, Orphelins und Zero-Spiel setzen mit einem Tipp mehrere Chips. Mit Nachbarn setzt du auf eine Zahl und je zwei Nachbarn im Kessel.','Drachenhort: Die Walzen rollen jetzt flüssig durch, statt zu flackern. Neue Symbole nach einer Kaskade fallen sanft von oben herein.']},
  {v:'7.0',d:'23.12.2026',t:'Sicherheitsdienst gegen Big Money Cuan',i:['Neu: Du kannst einen Sicherheitsdienst anheuern. Du findest ihn im Feld rechts neben deinem Casino.','Es gibt vier Stufen: Türsteher, Videoüberwachung, Wachschutz-Team und Elite-Security. Mit jeder Stufe bekommt Big Money Cuan weniger: statt 25 % nur noch 20 %, 15 %, 10 % und am Ende 5 % von deinem Bargeld.','Der Schutz gilt für alle Standorte und bleibt für immer.']},
  {v:'6.9',d:'23.12.2026',t:'Neuer Name für den Erpresser',i:['Der Schutzgeld-Erpresser heißt jetzt Big Money Cuan. Sonst bleibt alles gleich: Alle 8 bis 15 Minuten will er ein Viertel von deinem Bargeld, 30 Sekunden vorher warnt dich die rote Anzeige.']},
  {v:'6.8',d:'23.12.2026',t:'Big Money Cuan kassiert ab',i:['Neu: Big Money Cuan, ein Schutzgeld-Erpresser. Alle 8 bis 15 Minuten kommt er vorbei und nimmt dir ein Viertel von deinem Bargeld.','30 Sekunden vorher siehst du oben eine rote Warnung. Dann hast du Zeit, dein Geld auszugeben: Geräte, Verbesserungen und Ausbau kann er nicht mitnehmen.','Wenig Bargeld heißt: Big Money Cuan geht leer aus. In der Statistik siehst du, wie viel er dir schon abgenommen hat.']},
