@@ -109,6 +109,16 @@ dd.bad{color:var(--bad)}
 .lt:nth-child(even){animation-delay:.5s}
 @keyframes blink{50%{opacity:.3}}
 #stats{background:var(--felt3)}
+.otabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.otabs small{opacity:.75;font-weight:600}
+.olist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.ocard{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:#00000033;border:1px solid #ffffff1f}
+.ocard svg{width:64px;height:64px;background:#ffffff12;border-radius:12px}
+.ocard b{display:block;font-size:16px}.ocard small{display:block;font-size:13px;color:var(--dim)}.ocard small.g{color:var(--gold);font-weight:700}
+.ocard.has{border-color:var(--gold);background:#f2c14e14}
+.oh{font-weight:800;color:var(--gold);font-size:14px;white-space:nowrap}
+.ocard .btn{white-space:nowrap;padding:8px 12px;font-size:14px}
+@media(max-width:420px){.ocard{grid-template-columns:52px minmax(0,1fr)}.ocard svg{width:52px;height:52px}.ocard .btn,.ocard .oh{grid-column:1/-1;justify-self:stretch;text-align:center}}
 #stats .in{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:800px){#stats .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 dl{margin:0}
@@ -380,6 +390,7 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
  </div>
 </div></main>
 
+<section id="own" class="band"><div class="in"><h2>Dein Besitz</h2><p class="sub" id="ownsum"></p><div class="otabs" id="otabs" role="tablist"></div><div class="olist" id="olist"></div></div></section>
 <section id="news" class="band"><div class="in"><h2>Neuigkeiten</h2><p class="sub">Was Linus, der Entwickler, zuletzt ins Casino eingebaut hat.</p><div id="newsl"></div></div></section>
 <section id="stats" class="band"><div class="in">
  <div><h2>Statistik</h2><dl id="dl"></dl></div>
@@ -432,7 +443,7 @@ const CITIES=[
 const SYM=['#s7','#sbar','#sch','#sbell','#sdia'];
 
 const newCasino=()=>({lv:1,closed:false,g:Array(MAXLV*COLS).fill(null)});
-const fresh=()=>({m:0,all:0,clicks:0,jack:0,golds:0,ups:0,gw:0,gl:0,bet:10,bjs:null,pk:null,cr:null,crm:'',crc:'',seen:'',tw:{},bz:0,bn:0,sec:0,cur:0,L:[newCasino()],t:Date.now(),bx:1,bu:0,start:Date.now()});
+const fresh=()=>({m:0,all:0,clicks:0,jack:0,golds:0,ups:0,gw:0,gl:0,bet:10,bjs:null,pk:null,cr:null,crm:'',crc:'',seen:'',tw:{},bz:0,bn:0,sec:0,own:{},cur:0,L:[newCasino()],t:Date.now(),bx:1,bu:0,start:Date.now()});
 let S=fresh();
 let sel=null; // null = overview, number = tile index
 
@@ -450,11 +461,38 @@ const eur=n=>f(n)+' €';
 
 /* ---------- economy ---------- */
 const buffX=()=>Date.now()<S.bu?S.bx:1;
+/* possessions: one-time buys, each adds a bonus on all income */
+const OWNC=[['auto','Autos'],['fahr','Fahrzeuge'],['immo','Immobilien'],['kunst','Kunst']];
+const OWN=[
+ {id:'kleinwagen',c:'auto',n:'Kleinwagen',p:5e3,b:1,d:'Klein, rot, zuverlässig.'},
+ {id:'cabrio',c:'auto',n:'Cabrio',p:2e5,b:2,d:'Mit offenem Dach zum Casino.'},
+ {id:'oldtimer',c:'auto',n:'Oldtimer',p:1e7,b:3,d:'Chrom, Leder und viel Geschichte.'},
+ {id:'limo',c:'auto',n:'Luxuslimousine',p:5e8,b:4,d:'Mit Chauffeur und Minibar.'},
+ {id:'sport',c:'auto',n:'Sportwagen',p:5e10,b:5,d:'Von 0 auf 100 in 3 Sekunden.'},
+ {id:'hyper',c:'auto',n:'Hypercar',p:5e13,b:8,d:'Nur zwölf Stück auf der Welt.'},
+ {id:'motorrad',c:'fahr',n:'Motorrad',p:2e4,b:1,d:'Für schnelle Wege durch die Stadt.'},
+ {id:'boot',c:'fahr',n:'Motorboot',p:3e6,b:3,d:'Wochenende auf dem See.'},
+ {id:'heli',c:'fahr',n:'Hubschrauber',p:2e9,b:5,d:'Landet direkt auf dem Casinodach.'},
+ {id:'jet',c:'fahr',n:'Privatjet',p:1e12,b:7,d:'Von Stadt zu Stadt in Minuten.'},
+ {id:'yacht',c:'fahr',n:'Megayacht',p:1e15,b:10,d:'Mit Pool, Hubschrauberdeck und Kapitän.'},
+ {id:'wohnung',c:'immo',n:'Eigentumswohnung',p:1e5,b:2,d:'Zwei Zimmer, Balkon, endlich deins.'},
+ {id:'haus',c:'immo',n:'Stadthaus',p:5e6,b:3,d:'Drei Etagen mitten in der Altstadt.'},
+ {id:'villa',c:'immo',n:'Villa am See',p:1e9,b:5,d:'Mit Bootssteg und Garten.'},
+ {id:'penthouse',c:'immo',n:'Penthouse',p:1e11,b:6,d:'Ganz oben, mit Dachterrasse.'},
+ {id:'schloss',c:'immo',n:'Schloss',p:1e14,b:9,d:'Türme, Ballsaal und ein Burggraben.'},
+ {id:'insel',c:'immo',n:'Privatinsel',p:1e17,b:12,d:'Palmen, Strand und niemand sonst.'},
+ {id:'skulptur',c:'kunst',n:'Bronzeskulptur',p:5e4,b:1,d:'Steht schick im Eingang.'},
+ {id:'gemaelde',c:'kunst',n:'Ölgemälde',p:2e7,b:3,d:'Eine Landschaft in goldenem Rahmen.'},
+ {id:'modern',c:'kunst',n:'Moderne Kunst',p:2e10,b:5,d:'Bunte Flächen, über die alle reden.'},
+ {id:'meister',c:'kunst',n:'Alter Meister',p:5e12,b:7,d:'Ein Porträt, 400 Jahre alt.'},
+ {id:'statue',c:'kunst',n:'Goldene Statue',p:5e16,b:10,d:'Massives Gold, für die Eingangshalle.'}];
+const ownB=()=>OWN.reduce((a,x)=>a+(S.own[x.id]?x.b:0),0);
+const ownX=()=>1+ownB()/100;
 const incK=ci=>CITIES[ci].k*1.5**ci;
 const mile=l=>2**((l>=10)+(l>=25)+(l>=50));
 const itemRate=(ci,it)=>T[it.t].r*incK(ci)*it.l*mile(it.l);
 const lvBonus=lv=>1+.1*(lv-1);
-const casinoRate=ci=>{const c=S.L[ci];if(c.closed)return 0;return c.g.reduce((s,it)=>it?s+itemRate(ci,it):s,0)*lvBonus(c.lv)*buffX()};
+const casinoRate=ci=>{const c=S.L[ci];if(c.closed)return 0;return c.g.reduce((s,it)=>it?s+itemRate(ci,it):s,0)*lvBonus(c.lv)*buffX()*ownX()};
 const cps=()=>S.L.reduce((s,_,i)=>s+casinoRate(i),0);
 const click=()=>1+cps()*.03;
 const count=(ci,t)=>S.L[ci].g.filter(it=>it&&it.t===t).length;
@@ -749,11 +787,11 @@ const draw=full=>{
  if(full||Math.random()<.1){
   const secs=Math.floor((Date.now()-S.start)/1000);
   const items=S.L.reduce((a,c)=>a+c.g.filter(Boolean).length,0);
-  const rows=[['Geld verdient',eur(S.all)],['Standorte',S.L.length+' von '+CITIES.length],['Aufgestellte Geräte',f(items)],['Verbesserungen gekauft',f(S.ups)],['Sicherheitsdienst',SEC[S.sec].n],['Besuche von Big Money Cuan',f(S.bn)],['An Big Money Cuan gezahlt',eur(S.bz)],['Hebel gezogen',f(S.clicks)],['Jackpots',f(S.jack)],['Goldene Chips gefangen',f(S.golds)],['Selbst gespielt: eingesetzt',eur(S.gl)],['Selbst gespielt: Bilanz',(S.gw>=S.gl?'+':'−')+eur(Math.abs(S.gw-S.gl))],['Spielzeit',Math.floor(secs/3600)+' h '+Math.floor(secs%3600/60)+' min']];
+  const rows=[['Geld verdient',eur(S.all)],['Standorte',S.L.length+' von '+CITIES.length],['Aufgestellte Geräte',f(items)],['Verbesserungen gekauft',f(S.ups)],['Sicherheitsdienst',SEC[S.sec].n],['Besitz',OWN.filter(x=>S.own[x.id]).length+' von '+OWN.length],['Besitz-Bonus','+'+ownB()+' %'],['Besuche von Big Money Cuan',f(S.bn)],['An Big Money Cuan gezahlt',eur(S.bz)],['Hebel gezogen',f(S.clicks)],['Jackpots',f(S.jack)],['Goldene Chips gefangen',f(S.golds)],['Selbst gespielt: eingesetzt',eur(S.gl)],['Selbst gespielt: Bilanz',(S.gw>=S.gl?'+':'−')+eur(Math.abs(S.gw-S.gl))],['Spielzeit',Math.floor(secs/3600)+' h '+Math.floor(secs%3600/60)+' min']];
   $('dl').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
  }
 };
-const render=()=>{drawCities();drawHall();drawPanel();drawPlays();draw(true);save()};
+const render=()=>{drawCities();drawHall();drawPanel();drawPlays();drawOwn();draw(true);save()};
 
 /* ---------- slot machine ---------- */
 let spin=null;
@@ -789,6 +827,44 @@ const ask=(title,txt,ok,html)=>{if($('modal').style.display==='flex'){askQ.push(
 const nextAsk=()=>{const q=askQ.shift();if(q)ask(...q)};
 $('mok').addEventListener('click',()=>{$('modal').style.display='none';const k=onOk;onOk=null;k&&k();nextAsk()});
 $('mno').addEventListener('click',()=>{$('modal').style.display='none';onOk=null;nextAsk()});
+
+const OI={
+ kleinwagen:'<path d="M-24 8 Q-24 -2 -16 -4 L-10 -14 Q-6 -18 4 -18 L10 -18 Q16 -18 20 -10 L24 -2 Q28 0 28 8Z" fill="#d1213b"/><path d="M-8 -12 L-4 -16 H3 V-5 H-12Z M7 -16 H9 Q13 -16 16 -10 L18 -5 H7Z" fill="#bfe9ff"/><circle cx="-13" cy="9" r="6" fill="#222"/><circle cx="17" cy="9" r="6" fill="#222"/><circle cx="-13" cy="9" r="2.5" fill="#bbb"/><circle cx="17" cy="9" r="2.5" fill="#bbb"/>',
+ cabrio:'<path d="M-28 8 Q-28 -2 -18 -3 L-6 -4 L2 -10 L6 -10 L4 -4 L22 -4 Q28 -2 28 8Z" fill="#1d6fd1"/><path d="M-4 -12 L4 -16" stroke="#bfe9ff" stroke-width="3"/><rect x="-14" y="-8" width="10" height="5" rx="2" fill="#7a4a1e"/><circle cx="-16" cy="9" r="6" fill="#222"/><circle cx="18" cy="9" r="6" fill="#222"/><circle cx="-16" cy="9" r="2.5" fill="#ddd"/><circle cx="18" cy="9" r="2.5" fill="#ddd"/>',
+ oldtimer:'<path d="M-28 8 V0 Q-28 -4 -22 -4 H-12 L-8 -16 H10 L14 -4 H24 Q28 -4 28 2 V8Z" fill="#2e6b4a"/><path d="M-6 -13 H1 V-5 H-9Z M4 -13 H9 L11 -5 H4Z" fill="#dff3ff"/><path d="M-28 4 H28" stroke="#e8e8e8" stroke-width="2"/><circle cx="-16" cy="9" r="7" fill="#222"/><circle cx="17" cy="9" r="7" fill="#222"/><circle cx="-16" cy="9" r="4" fill="#f6f6f0"/><circle cx="17" cy="9" r="4" fill="#f6f6f0"/><circle cx="27" cy="-1" r="2" fill="#ffe08a"/>',
+ limo:'<path d="M-30 8 V0 Q-30 -4 -24 -5 L-18 -12 H14 L20 -5 Q30 -4 30 2 V8Z" fill="#1b1b22"/><path d="M-15 -10 H-4 V-5 H-19Z M-2 -10 H6 V-5 H-2Z M8 -10 H13 L17 -5 H8Z" fill="#8aa8c8"/><path d="M-30 2 H30" stroke="#c8c8d0" stroke-width="1.5"/><circle cx="-19" cy="9" r="6" fill="#111"/><circle cx="19" cy="9" r="6" fill="#111"/><circle cx="-19" cy="9" r="2.5" fill="#c8c8d0"/><circle cx="19" cy="9" r="2.5" fill="#c8c8d0"/>',
+ sport:'<path d="M-30 8 Q-30 0 -22 -1 L-8 -10 Q2 -13 12 -8 L26 -2 Q30 0 30 8Z" fill="#f2a33a"/><path d="M-6 -8 Q2 -11 10 -7 L12 -3 H-12Z" fill="#2a2a35"/><path d="M-30 4 H-20 M20 4 H30" stroke="#2a2a35" stroke-width="2"/><circle cx="-18" cy="9" r="6" fill="#222"/><circle cx="19" cy="9" r="6" fill="#222"/><circle cx="-18" cy="9" r="3" fill="#888"/><circle cx="19" cy="9" r="3" fill="#888"/>',
+ hyper:'<path d="M-30 8 L-28 2 L-10 -8 Q4 -12 14 -6 L30 2 V8Z" fill="#7b3fe4"/><path d="M-8 -6 Q4 -10 12 -5 L10 -2 H-12Z" fill="#141414"/><path d="M22 -2 L28 -8 L30 -8 L26 0Z" fill="#141414"/><path d="M-26 6 H26" stroke="#ff6be4" stroke-width="1.5"/><circle cx="-17" cy="9" r="6" fill="#141414"/><circle cx="18" cy="9" r="6" fill="#141414"/><circle cx="-17" cy="9" r="3" fill="#c8a8ff"/><circle cx="18" cy="9" r="3" fill="#c8a8ff"/>',
+ motorrad:'<circle cx="-16" cy="10" r="9" fill="none" stroke="#222" stroke-width="4"/><circle cx="17" cy="10" r="9" fill="none" stroke="#222" stroke-width="4"/><path d="M-16 10 L-4 -2 H10 L17 10" stroke="#555" stroke-width="3" fill="none"/><path d="M-8 -6 H8 L12 0 H-6Z" fill="#d1213b"/><path d="M8 -6 L12 -14 H18" stroke="#333" stroke-width="3" fill="none"/>',
+ boot:'<path d="M-30 4 H28 L20 16 H-24Z" fill="#f6f6f0"/><path d="M-30 4 H28 L26 8 H-28Z" fill="#1d6fd1"/><path d="M-8 4 V-6 H10 L16 4Z" fill="#f6f6f0" stroke="#8aa8c8" stroke-width="1.5"/><path d="M0 -4 H9 L12 2 H0Z" fill="#8ac8ff"/><path d="M-30 20 Q-20 16 -10 20 T10 20 T30 20" stroke="#5ab0e0" stroke-width="2.5" fill="none"/>',
+ heli:'<ellipse cx="-4" cy="4" rx="16" ry="11" fill="#d1213b"/><path d="M8 0 H28 V-4 H30 V6 H26 V4 H8Z" fill="#d1213b"/><path d="M-12 -2 Q-12 -6 -6 -6 V2 H-14Z" fill="#8ac8ff"/><path d="M-4 -8 V-14 M-28 -14 H20" stroke="#333" stroke-width="3"/><path d="M-16 18 H8 M-12 14 V18 M4 14 V18" stroke="#333" stroke-width="2.5"/>',
+ jet:'<path d="M-30 2 Q-30 -4 -22 -4 H22 Q30 -2 30 2 Q30 6 22 6 H-22 Q-30 6 -30 2Z" fill="#f6f6f0" stroke="#8a9aa8" stroke-width="1"/><path d="M-4 -4 L6 -20 H12 L8 -4Z M-4 6 L4 18 H10 L8 6Z" fill="#c8d0d8"/><path d="M-26 -4 L-30 -14 H-24 L-18 -4Z" fill="#1d4fd1"/><g fill="#5a8ab8"><circle cx="-12" cy="0" r="1.5"/><circle cx="-6" cy="0" r="1.5"/><circle cx="0" cy="0" r="1.5"/><circle cx="6" cy="0" r="1.5"/><circle cx="12" cy="0" r="1.5"/></g><path d="M22 -2 Q26 -2 27 1 H22Z" fill="#2a3a5a"/>',
+ yacht:'<path d="M-30 6 H30 L22 18 H-26Z" fill="#f6f6f0"/><path d="M-22 6 V-2 H18 L24 6Z" fill="#f6f6f0" stroke="#c8d0d8"/><path d="M-14 -2 V-10 H10 L14 -2Z" fill="#f6f6f0" stroke="#c8d0d8"/><path d="M-20 0 H16 M-12 -8 H8" stroke="#2a3a5a" stroke-width="2.5"/><path d="M-2 -10 V-22" stroke="#888" stroke-width="2"/><path d="M-2 -22 L8 -18 L-2 -15Z" fill="#d1213b"/><path d="M-30 22 Q-20 18 -10 22 T10 22 T30 22" stroke="#5ab0e0" stroke-width="2.5" fill="none"/>',
+ wohnung:'<rect x="-18" y="-24" width="36" height="48" fill="#c8b8a0"/><g fill="#8ac8ff">'+[-18,-6,6].map(y=>`<rect x="-12" y="${y}" width="9" height="8"/><rect x="3" y="${y}" width="9" height="8"/>`).join('')+'</g><rect x="-4" y="14" width="8" height="10" fill="#7a4a1e"/><rect x="-20" y="-26" width="40" height="3" fill="#8a7a60"/>',
+ haus:'<path d="M-20 24 V-8 L0 -26 L20 -8 V24Z" fill="#b84a2a"/><path d="M-24 -6 L0 -28 L24 -6" stroke="#5a2a1a" stroke-width="4" fill="none"/><g fill="#ffe08a"><rect x="-13" y="-6" width="9" height="9"/><rect x="4" y="-6" width="9" height="9"/><rect x="-13" y="8" width="9" height="9"/></g><rect x="4" y="8" width="9" height="16" fill="#4a2610"/><circle cx="0" cy="-14" r="3" fill="#ffe08a"/>',
+ villa:'<rect x="-28" y="-6" width="56" height="22" fill="#f6ecd2"/><path d="M-30 -6 L0 -18 L30 -6Z" fill="#c8922c"/><g fill="#8ac8ff"><rect x="-22" y="0" width="8" height="10"/><rect x="-8" y="0" width="16" height="10"/><rect x="14" y="0" width="8" height="10"/></g><path d="M-30 20 H30" stroke="#3d6f8f" stroke-width="6"/><path d="M-26 24 Q-16 21 -6 24 T14 24 T30 24" stroke="#7fb0cc" stroke-width="1.5" fill="none"/><circle cx="-26" cy="-14" r="6" fill="#2e7d32"/><path d="M-26 -8 V-2" stroke="#5a3a1a" stroke-width="2"/>',
+ penthouse:'<rect x="-14" y="-6" width="28" height="32" fill="#3a3a48"/><g fill="#ffe08a" opacity=".85">'+[0,8,16].map(y=>`<rect x="-10" y="${y}" width="6" height="4"/><rect x="4" y="${y}" width="6" height="4"/>`).join('')+'</g><rect x="-18" y="-20" width="36" height="14" fill="#8ac8ff" stroke="#f6f6f0" stroke-width="2"/><path d="M-22 -22 H22" stroke="#f6f6f0" stroke-width="3"/><circle cx="14" cy="-26" r="3" fill="#2e7d32"/><circle cx="-14" cy="-26" r="3" fill="#2e7d32"/>',
+ schloss:'<rect x="-22" y="-4" width="44" height="28" fill="#a8a8b8"/><rect x="-28" y="-18" width="12" height="42" fill="#b8b8c8"/><rect x="16" y="-18" width="12" height="42" fill="#b8b8c8"/><path d="M-30 -18 L-22 -30 L-14 -18Z M14 -18 L22 -30 L30 -18Z" fill="#1d4fd1"/><path d="M-22 -4 V-8 H-18 V-4 M-12 -4 V-8 H-8 V-4 M-2 -4 V-8 H2 V-4 M8 -4 V-8 H12 V-4 M18 -4" stroke="#a8a8b8" stroke-width="3"/><path d="M-6 24 V12 Q0 4 6 12 V24Z" fill="#4a2610"/><path d="M-22 -30 V-36 L-16 -34 L-22 -32" fill="#d1213b" stroke="#555"/>',
+ insel:'<ellipse cx="0" cy="16" rx="28" ry="8" fill="#f2d68a"/><path d="M-30 22 Q-15 18 0 22 T30 22" stroke="#5ab0e0" stroke-width="3" fill="none"/><path d="M-2 14 Q0 -4 6 -18" stroke="#8a5a2a" stroke-width="4" fill="none"/><path d="M6 -18 Q-8 -24 -18 -14 M6 -18 Q18 -26 26 -14 M6 -18 Q-2 -6 -10 -2 M6 -18 Q16 -8 20 0" stroke="#2e9d4a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="20" cy="-24" r="6" fill="#ffd23f"/>',
+ skulptur:'<rect x="-14" y="16" width="28" height="10" fill="#8a8a98"/><path d="M-8 16 Q-14 4 -6 -6 Q-12 -16 -2 -24 Q8 -26 8 -16 Q14 -8 6 0 Q12 8 8 16Z" fill="#b87333"/><path d="M-2 -18 Q2 -14 0 -8" stroke="#8a5020" stroke-width="2" fill="none"/>',
+ gemaelde:'<rect x="-28" y="-22" width="56" height="44" rx="2" fill="#c8922c"/><rect x="-22" y="-16" width="44" height="32" fill="#8ac8ff"/><path d="M-22 16 L-8 0 L2 8 L12 -4 L22 8 V16Z" fill="#2e7d32"/><circle cx="12" cy="-8" r="4" fill="#ffe08a"/>',
+ modern:'<rect x="-26" y="-22" width="52" height="44" fill="#f6f6f0" stroke="#141414" stroke-width="3"/><rect x="-26" y="-22" width="20" height="24" fill="#d1213b"/><rect x="-6" y="2" width="32" height="20" fill="#1d4fd1"/><rect x="10" y="-22" width="16" height="12" fill="#ffd23f"/><path d="M-6 -22 V22 M-26 2 H26 M10 -22 V2 M10 -10 H26" stroke="#141414" stroke-width="3"/>',
+ meister:'<rect x="-22" y="-28" width="44" height="56" rx="3" fill="#8a5a12"/><rect x="-17" y="-23" width="34" height="46" fill="#3a2a1a"/><ellipse cx="0" cy="-6" rx="8" ry="10" fill="#e0b090"/><path d="M-8 -12 Q0 -22 8 -12 Q6 -18 0 -18 Q-6 -18 -8 -12Z" fill="#2a1a10"/><path d="M-14 23 Q-12 6 0 6 Q12 6 14 23Z" fill="#5a1a2a"/><path d="M-6 8 L0 14 L6 8" stroke="#f6f6f0" stroke-width="2" fill="none"/>',
+ statue:'<rect x="-14" y="18" width="28" height="8" fill="#8a7a60"/><path d="M-6 18 L-4 2 H4 L6 18Z" fill="#f2c14e"/><circle cy="-6" r="7" fill="#f2c14e"/><path d="M-4 2 L-14 -16 M4 2 L14 -18" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M12 -24 l2 4 4 1 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -1Z" fill="#fff3c4"/><path d="M-2 -8 H2" stroke="#c8922c" stroke-width="1.5"/>'};
+let oTab='auto';
+const drawOwn=()=>{
+ const n=OWN.filter(x=>S.own[x.id]).length,val=OWN.reduce((a,x)=>a+(S.own[x.id]?x.p:0),0);
+ $('ownsum').innerHTML=`Gönn dir was von deinem Gewinn. Jedes Stück bringt dir mehr Ansehen und so einen Bonus auf <b>alle</b> Einnahmen. Du besitzt ${n} von ${OWN.length} · Wert ${eur(val)} · Bonus <b class="g">+${ownB()} %</b>`;
+ $('otabs').innerHTML=OWNC.map(([k,t])=>{const m=OWN.filter(x=>x.c===k),h=m.filter(x=>S.own[x.id]).length;return `<button class="tab" role="tab" data-ot="${k}" aria-selected="${k===oTab}" aria-pressed="${k===oTab}">${t} <small>${h}/${m.length}</small></button>`}).join('');
+ $('olist').innerHTML=OWN.filter(x=>x.c===oTab).map(x=>{const h=!!S.own[x.id];return `<div class="ocard${h?' has':''}"><svg viewBox="-32 -32 64 64" aria-hidden="true">${OI[x.id]}</svg><div><b>${x.n}</b><small>${x.d}</small><small class="g">+${x.b} % auf alle Einnahmen</small></div>${h?'<span class="oh">Gehört dir</span>':`<button class="btn" data-own="${x.id}" data-c="${x.p}">${eur(x.p)}</button>`}</div>`}).join('');
+ updAfford();
+};
+$('own').addEventListener('click',e=>{
+ const t=e.target.closest('[data-ot]');if(t){oTab=t.dataset.ot;drawOwn();return}
+ const b=e.target.closest('[data-own]');if(!b||b.disabled)return;
+ const x=OWN.find(o=>o.id===b.dataset.own);if(!x||S.own[x.id]||S.m<x.p)return;
+ S.m-=x.p;S.own[x.id]=1;toast(x.n+' gekauft! Jetzt +'+ownB()+' % auf alle Einnahmen.');drawOwn();draw(true);save();
+});
 
 /* ---------- Big Money Cuan: Schutzgeld ---------- */
 const BENNO='<svg viewBox="0 0 120 140" width="120" height="140" aria-hidden="true"><path d="M20 140 Q20 96 60 92 Q100 96 100 140Z" fill="#3a3a48"/><path d="M28 140 V100 M40 140 V96 M52 140 V93 M68 140 V93 M80 140 V96 M92 140 V100" stroke="#6a6a80" stroke-width="2"/><path d="M50 94 L60 120 L70 94Z" fill="#f6f6f0"/><path d="M56 98 L60 128 L64 98Z" fill="#d1213b"/><ellipse cx="60" cy="62" rx="26" ry="30" fill="#f0b98a"/><path d="M36 72 Q60 100 84 72 Q80 92 60 94 Q40 92 36 72Z" fill="#4a3426"/><path d="M48 78 Q60 72 72 78" stroke="#2a1a10" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="38" y="52" width="20" height="11" rx="3" fill="#141414"/><rect x="62" y="52" width="20" height="11" rx="3" fill="#141414"/><path d="M58 56 H62" stroke="#141414" stroke-width="3"/><path d="M22 40 Q60 30 98 40 L92 46 H28Z" fill="#1e1e26"/><path d="M34 42 Q36 10 60 10 Q84 10 86 42Z" fill="#2a2a35"/><rect x="34" y="34" width="52" height="7" fill="#d1213b"/><path d="M104 140 L116 64 Q118 56 110 56" stroke="#8a9aa8" stroke-width="6" fill="none" stroke-linecap="round"/></svg>';
@@ -842,7 +918,7 @@ const load=o=>{
  const P=o.pk;if(P&&ok(P.p)&&P.p.length===2&&ok(P.d)&&P.d.length===2&&ok(P.b)&&P.b.length===5&&P.a>0)k.pk={p:P.p,d:P.d,b:P.b,a:+P.a,st:P.st==='call'?'call':'done',msg:String(P.msg||''),c:String(P.c||'')};
  const C=o.cr;if(C&&C.bet>0&&[0,4,5,6,8,9,10].includes(C.pt))k.cr={pt:C.pt,bet:+C.bet};
  if(typeof o.crm==='string')k.crm=o.crm;if(['win','lose',''].includes(o.crc))k.crc=o.crc;
- k.bz=Math.max(0,+o.bz||0);k.sec=Math.min(4,Math.max(0,o.sec|0));k.bn=Math.max(0,o.bn|0);
+ k.bz=Math.max(0,+o.bz||0);k.sec=Math.min(4,Math.max(0,o.sec|0));k.own={};if(o.own&&typeof o.own==='object')for(const x of OWN)if(o.own[x.id])k.own[x.id]=1;k.bn=Math.max(0,o.bn|0);
  return k;
 };
 const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
@@ -1596,6 +1672,7 @@ $('gbody').addEventListener('click',e=>{
 
 /* ---------- news for players: add a new entry at the top for every update ---------- */
 const NEWS=[
+ {v:'7.2',d:'26.12.2026',t:'Gönn dir was: Dein Besitz',i:['Neu unter deinem Casino: Dein Besitz. Kauf dir von deinem Gewinn Autos, Fahrzeuge, Immobilien und Kunst, vom Kleinwagen bis zur Privatinsel.','Insgesamt gibt es 22 Stücke, vom Motorrad über Villa und Privatjet bis zur Megayacht. Jedes bringt dir mehr Ansehen und einen Bonus auf alle Einnahmen, zusammen bis zu +112 %.','Gekauftes gehört dir für immer, und Big Money Cuan kann es dir nicht wegnehmen.']},
  {v:'7.1',d:'25.12.2026',t:'Roulette wie im echten Casino, Drachenhort läuft rund',i:['Roulette: Du kannst jetzt zwischen die Felder setzen. Tippe auf die Punkte auf den Linien und Ecken: zwei Zahlen zahlen 17 zu 1, drei Zahlen 11 zu 1, vier Zahlen 8 zu 1 und sechs Zahlen 5 zu 1. Auch die Null kannst du mit 1, 2 und 3 kombinieren.','Neu beim Roulette sind die Kesselspiele: Großes Spiel, Kleine Serie, Orphelins und Zero-Spiel setzen mit einem Tipp mehrere Chips. Mit Nachbarn setzt du auf eine Zahl und je zwei Nachbarn im Kessel.','Drachenhort: Die Walzen rollen jetzt flüssig durch, statt zu flackern. Neue Symbole nach einer Kaskade fallen sanft von oben herein.']},
  {v:'7.0',d:'23.12.2026',t:'Sicherheitsdienst gegen Big Money Cuan',i:['Neu: Du kannst einen Sicherheitsdienst anheuern. Du findest ihn im Feld rechts neben deinem Casino.','Es gibt vier Stufen: Türsteher, Videoüberwachung, Wachschutz-Team und Elite-Security. Mit jeder Stufe bekommt Big Money Cuan weniger: statt 25 % nur noch 20 %, 15 %, 10 % und am Ende 5 % von deinem Bargeld.','Der Schutz gilt für alle Standorte und bleibt für immer.']},
  {v:'6.9',d:'23.12.2026',t:'Neuer Name für den Erpresser',i:['Der Schutzgeld-Erpresser heißt jetzt Big Money Cuan. Sonst bleibt alles gleich: Alle 8 bis 15 Minuten will er ein Viertel von deinem Bargeld, 30 Sekunden vorher warnt dich die rote Anzeige.']},
