@@ -119,6 +119,12 @@ dd.bad{color:var(--bad)}
 .oh{font-weight:800;color:var(--gold);font-size:14px;white-space:nowrap}
 .ocard .btn{white-space:nowrap;padding:8px 12px;font-size:14px}
 @media(max-width:420px){.ocard{grid-template-columns:52px minmax(0,1fr)}.ocard svg{width:52px;height:52px}.ocard .btn,.ocard .oh{grid-column:1/-1;justify-self:stretch;text-align:center}}
+#acctbox{margin:12px 0 18px;padding:14px;border-radius:14px;background:#00000033;border:1px solid #ffffff1f}
+#acctbox h3{margin:0 0 6px}#acctbox p{margin:6px 0;color:var(--dim)}
+.aform{display:grid;gap:8px}.aform label{display:grid;gap:3px;font-weight:700;font-size:14px}
+.aform input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid #ffffff40;background:#00000040;color:#fff}
+.aform input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.amsg{min-height:1.2em;font-weight:700;color:#ffb3bf}.amsg.ok{color:var(--gold)}
 #stats .in{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:800px){#stats .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 dl{margin:0}
@@ -396,6 +402,7 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
  <div><h2>Statistik</h2><dl id="dl"></dl></div>
  <div>
   <h2>Spielstand</h2>
+  <div id="acctbox" hidden><h3>Konto</h3><div id="acct"></div></div>
   <p style="color:var(--dim);margin:12px 0">Wird automatisch in diesem Browser gespeichert. Mit dem Code kannst du ihn auf ein anderes Gerät mitnehmen.</p>
   <textarea id="code" aria-label="Spielstand-Code" placeholder="Hier einen Code einfügen und Laden drücken"></textarea>
   <div class="btns"><button class="btn ghost" id="exp">Code kopieren</button><button class="btn ghost" id="imp">Code laden</button><button class="btn warn" id="rst">Alles löschen</button></div>
@@ -823,10 +830,11 @@ $('gold').addEventListener('click',()=>{
 let tt,onOk=null;
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)};
 const askQ=[];
-const ask=(title,txt,ok,html)=>{if($('modal').style.display==='flex'){askQ.push([title,txt,ok,html]);return}$('mt').textContent=title;if(html)$('mp').innerHTML=txt;else $('mp').textContent=txt;onOk=ok;$('mno').style.display=ok?'':'none';$('mok').textContent=ok?'Ja, los':'Weiter';$('modal').style.display='flex';$('mok').focus({preventScroll:true});$('modal').firstElementChild.scrollTop=0};
+let onNo=null;
+const ask=(title,txt,ok,html,o)=>{if($('modal').style.display==='flex'){askQ.push([title,txt,ok,html,o]);return}$('mt').textContent=title;if(html)$('mp').innerHTML=txt;else $('mp').textContent=txt;onOk=ok;onNo=o?.onNo||null;$('mno').style.display=ok?'':'none';$('mok').textContent=ok?(o?.yes||'Ja, los'):'Weiter';$('mno').textContent=o?.no||'Abbrechen';$('modal').style.display='flex';$('mok').focus({preventScroll:true});$('modal').firstElementChild.scrollTop=0};
 const nextAsk=()=>{const q=askQ.shift();if(q)ask(...q)};
-$('mok').addEventListener('click',()=>{$('modal').style.display='none';const k=onOk;onOk=null;k&&k();nextAsk()});
-$('mno').addEventListener('click',()=>{$('modal').style.display='none';onOk=null;nextAsk()});
+$('mok').addEventListener('click',()=>{$('modal').style.display='none';const k=onOk;onOk=null;onNo=null;k&&k();nextAsk()});
+$('mno').addEventListener('click',()=>{$('modal').style.display='none';const k=onNo;onOk=null;onNo=null;k&&k();nextAsk()});
 
 const OI={
  kleinwagen:'<path d="M-24 8 Q-24 -2 -16 -4 L-10 -14 Q-6 -18 4 -18 L10 -18 Q16 -18 20 -10 L24 -2 Q28 0 28 8Z" fill="#d1213b"/><path d="M-8 -12 L-4 -16 H3 V-5 H-12Z M7 -16 H9 Q13 -16 16 -10 L18 -5 H7Z" fill="#bfe9ff"/><circle cx="-13" cy="9" r="6" fill="#222"/><circle cx="17" cy="9" r="6" fill="#222"/><circle cx="-13" cy="9" r="2.5" fill="#bbb"/><circle cx="17" cy="9" r="2.5" fill="#bbb"/>',
@@ -927,7 +935,83 @@ $('imp').addEventListener('click',()=>{
  try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(!o||!(Array.isArray(o.L)||Array.isArray(o.b)))throw 0;S=load(o);sel=null;render();toast('Spielstand geladen')}
  catch(e){toast('Dieser Code ist ungültig')}
 });
-$('rst').addEventListener('click',()=>ask('Alles löschen?','Alle Casinos, Standorte und die Statistik werden gelöscht. Das lässt sich nicht rückgängig machen.',()=>{S=fresh();sel=null;render()}));
+$('rst').addEventListener('click',()=>ask('Alles löschen?','Alle Casinos, Standorte und die Statistik werden gelöscht. Das lässt sich nicht rückgängig machen.'+(au?' Auch dein Online-Spielstand wird überschrieben.':''),()=>{S=fresh();sel=null;render()}));
+
+/* ---------- Konto: Anmeldung und Online-Spielstand (Supabase) ---------- */
+// Linus: Hier die Projekt-Adresse und den öffentlichen "anon public"-Schlüssel aus Supabase eintragen
+// (Project Settings → API). Den geheimen "service_role"-Schlüssel NIE hier eintragen. Anleitung: SUPABASE.md
+const SB_URL='',SB_KEY='';
+const SB_MAIL='spieler.linus4651.github.io';
+const AKEY='casino-imperium-auth',UN=/^[a-z0-9_.-]{3,20}$/;
+let au=null;try{au=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
+const DEV=(()=>{let d='';try{d=localStorage.getItem('casino-imperium-dev')||'';if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('casino-imperium-dev',d)}}catch(e){}return d})();
+const sbOn=()=>!!(SB_URL&&SB_KEY);
+const sbH=t=>({apikey:SB_KEY,'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})});
+const auSave=()=>{try{au?localStorage.setItem(AKEY,JSON.stringify(au)):localStorage.removeItem(AKEY)}catch(e){}};
+const auSet=(d,name)=>{au={u:name||au?.u,id:d.user?.id||au?.id,at:d.access_token,rt:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1e3-60e3,last:au?.last||0};auSave()};
+const sbErr=async r=>{let j={};try{j=await r.json()}catch(e){}const m=String(j.error_description||j.msg||j.message||j.error||'').toLowerCase();
+ if(m.includes('invalid login')||m.includes('invalid_grant'))return 'Nutzername oder Passwort stimmt nicht.';
+ if(m.includes('already'))return 'Diesen Nutzernamen gibt es schon. Melde dich an oder nimm einen anderen.';
+ if(m.includes('password'))return 'Das Passwort ist zu schwach. Nimm mindestens 6 Zeichen.';
+ if(r.status===429)return 'Zu viele Versuche. Warte kurz und probier es dann nochmal.';
+ return 'Das hat nicht geklappt ('+r.status+'). Probier es gleich nochmal.'};
+const tok=async()=>{if(!au)return null;if(Date.now()<au.exp)return au.at;
+ try{const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:sbH(),body:JSON.stringify({refresh_token:au.rt})});
+  if(!r.ok){if(r.status===400||r.status===401){au=null;auSave();drawAcct();toast('Bitte melde dich neu an.')}return null}
+  auSet(await r.json());return au.at}catch(e){return null}};
+const cloudGet=async()=>{const t=await tok();if(!t)return undefined;const r=await fetch(`${SB_URL}/rest/v1/saves?select=data&user_id=eq.${encodeURIComponent(au.id)}`,{headers:sbH(t)});if(!r.ok)return undefined;const a=await r.json();return a[0]?.data||null};
+let upBusy=false;
+// another device wrote after our last sync and nobody touched this one since: take its save instead of overwriting it
+let act=0;for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{act=Date.now()},{capture:true,passive:true});
+const touched=()=>act>(au?.sync||0);
+const otherNewer=c=>c&&Array.isArray(c.L)&&c.dv&&c.dv!==DEV&&(c.t||0)>(au?.rev||0);
+const adopt=c=>{S=load(c);sel=null;render();au.rev=c.t||0;au.sync=Date.now();auSave();toast('Auf einem anderen Gerät wurde weitergespielt. Dieser Spielstand wurde geladen.')};
+const cloudPut=async(keep,force)=>{if(!sbOn()||!au||upBusy)return false;upBusy=true;
+ try{if(!keep&&!force){const c=await cloudGet();if(otherNewer(c)&&!touched()){adopt(c);return true}}
+  save();const t=await tok();if(!t)return false;
+  const r=await fetch(SB_URL+'/rest/v1/saves?on_conflict=user_id',{method:'POST',keepalive:!!keep,headers:{...sbH(t),Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:au.id,username:au.u,data:{...S,dv:DEV},updated_at:new Date().toISOString()})});
+  if(r.ok){au.rev=S.t;au.last=au.sync=Date.now();auSave();if(!keep)drawAcct()}return r.ok}catch(e){return false}finally{upBusy=false}};
+const amsg=(t,ok)=>{const el=$('amsg');if(el){el.textContent=t;el.className='amsg'+(ok?' ok':'')}};
+const drawAcct=()=>{
+ const box=$('acctbox');box.hidden=!sbOn();if(!sbOn())return;
+ const el=$('acct');
+ if(au){const tm=au.last?new Date(au.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'noch nicht';
+  el.innerHTML=`<p>Angemeldet als <b>${esc(au.u)}</b>. Dein Spielstand wird alle 30 Sekunden online gespeichert, zuletzt: ${tm}. Auf jedem Gerät, auf dem du dich anmeldest, spielst du weiter.</p><div class="btns"><button class="btn ghost" id="asave">Jetzt speichern</button><button class="btn ghost" id="aout">Abmelden</button></div><p class="amsg" id="amsg"></p>`;return}
+ el.innerHTML=`<p>Melde dich an, dann ist dein Spielstand online gesichert und auf jedem Gerät da.</p><form id="aform" class="aform"><label>Nutzername<input id="aun" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label><label>Passwort<input id="apw" type="password" autocomplete="current-password" minlength="6" required></label><div class="btns"><button class="btn" type="submit">Anmelden</button><button class="btn ghost" type="button" id="aup">Registrieren</button></div></form><p class="amsg" id="amsg"></p>`;
+};
+let aBusy=false;
+const acct=async up=>{
+ if(aBusy)return;const u=$('aun').value.trim().toLowerCase(),pw=$('apw').value;
+ if(!UN.test(u)){amsg('Der Nutzername braucht 3 bis 20 Zeichen: Buchstaben, Zahlen, Punkt, Strich oder Unterstrich.');return}
+ if(pw.length<6){amsg('Das Passwort braucht mindestens 6 Zeichen.');return}
+ aBusy=true;amsg(up?'Konto wird angelegt …':'Anmelden …',true);
+ try{
+  const r=await fetch(SB_URL+(up?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{method:'POST',headers:sbH(),body:JSON.stringify({email:u+'@'+SB_MAIL,password:pw})});
+  if(!r.ok){amsg(await sbErr(r));return}
+  const d=await r.json();
+  if(!d.access_token){amsg('Die Anmeldung ist noch nicht fertig eingerichtet. In Supabase muss die E-Mail-Bestätigung aus sein.');return}
+  auSet(d,u);
+  const c=up?null:await cloudGet();
+  drawAcct();
+  if(c&&Array.isArray(c.L)){
+   ask('Online-Spielstand gefunden',`<b>Online:</b> ${eur(c.m||0)} Bargeld, ${eur(c.all||0)} insgesamt verdient.<br><b>Auf diesem Gerät:</b> ${eur(S.m)} Bargeld, ${eur(S.all)} insgesamt verdient.<br><br>Mit welchem Spielstand willst du weiterspielen? Der andere wird überschrieben.`,
+    ()=>{S=load(c);sel=null;render();au.rev=c.t||0;au.sync=Date.now();auSave();toast('Online-Spielstand geladen. Willkommen zurück, '+u+'!')},true,{yes:'Online-Spielstand',no:'Dieses Gerät',onNo:()=>{cloudPut(false,true);toast('Spielstand von diesem Gerät gesichert.')}});
+  }else{await cloudPut(false,true);toast(up?'Konto angelegt. Willkommen, '+u+'!':'Angemeldet. Dein Spielstand ist jetzt online gesichert.')}
+ }catch(e){amsg('Keine Verbindung. Bist du online?')}
+ finally{aBusy=false}
+};
+$('acct').addEventListener('submit',e=>{e.preventDefault();acct(false)});
+$('acct').addEventListener('click',async e=>{
+ if(e.target.closest('#aup')){acct(true);return}
+ if(e.target.closest('#asave')){amsg('Speichern …',true);amsg(await cloudPut()?'Gespeichert.':'Speichern hat nicht geklappt. Bist du online?',true);return}
+ if(e.target.closest('#aout')){await cloudPut();const t=au?.at;au=null;auSave();drawAcct();if(t)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:sbH(t)}).catch(()=>{});toast('Abgemeldet. Dein Spielstand bleibt online gesichert.')}
+});
+const syncStart=async()=>{drawAcct();if(!sbOn()||!au)return;
+ try{const c=await cloudGet();if(otherNewer(c))adopt(c);else if(c!==undefined)cloudPut(false,true)}catch(e){}};
+setInterval(()=>{if(sbOn()&&au&&!document.hidden)cloudPut()},30e3);
+// when leaving, upload only if something was played here since the last sync
+addEventListener('visibilitychange',()=>{if(!sbOn()||!au)return;if(document.hidden){if(touched())cloudPut(true)}else cloudPut()});
+addEventListener('pagehide',()=>{if(sbOn()&&au&&touched())cloudPut(true)});
 
 /* ---------- self-play games ---------- */
 const GAMES={slots:{n:'Slots',need:['slot','mega'],w:'einen Spielautomaten'},dice:{n:'Würfeltisch',need:['dice'],w:'einen Würfeltisch'},roul:{n:'Roulette',need:['roul'],w:'einen Roulette-Tisch'},bj:{n:'Blackjack',need:['bj'],w:'einen Blackjack-Tisch'},poker:{n:'Poker',need:['poker'],w:'einen Poker-Tisch'}};
@@ -1785,6 +1869,7 @@ const start=data=>{
  else if(o&&away>60){const v=cps()*away*.5;if(v>0){earn(v);ask('Willkommen zurück','Während du weg warst ('+Math.floor(away/3600)+' h '+Math.floor(away%3600/60)+' min), haben deine Casinos '+eur(v)+' eingenommen.',null)}}
  S.t=Date.now();draw(true);
  setInterval(tick,100);
+ syncStart();
  setInterval(npcTick,3000);
  window.claude?.hot?.snapshot?.(()=>({S:{...S,t:Date.now()},sel}));
 };
