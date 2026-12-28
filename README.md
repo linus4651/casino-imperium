@@ -16,7 +16,7 @@ Ein Idle-Spiel im Browser: Vom Hinterzimmer aus baust du ein Casino-Imperium auf
 - Zwei Turm-Spiele (Gipfelstürmer, Zauberturm) mit Gewinn-Turm und Sonderspielen. Nach jedem Gewinn: annehmen oder weiterspielen und verdoppeln.
 - Bei den Slots gibt es Auto-Spin, und bei allen Slots mit Freispielen kann man den Bonus kaufen.
 - Gäste spielen live an deinen Automaten und Tischen, ein Live-Ticker zeigt, was gerade passiert.
-- Zehn Slot-Automaten zur Auswahl (Klassik 777, Fruchtfest, Pharaos Gold, Tiefsee-Schatz, Goldrausch, Sternenfahrt, Diamant-Rausch, Book of Zorn, Le Basdard, Drachenhort), mit Wilds, Freispielen, einem Bücher-Slot mit Spezialsymbol, einem Kaskaden-Slot mit Goldfeldern und Tresor und einem Slot mit wechselnden Walzenhöhen und bis zu 117.649 Gewinnwegen.
+- Vierzehn Slot-Automaten zur Auswahl (Klassik 777, Fruchtfest, Pharaos Gold, Tiefsee-Schatz, Goldrausch, Sternenfahrt, Diamant-Rausch, Book of Zorn, Le Basdard, Drachenhort, Kristallgrube, Goldkönig, Gipfelstürmer, Zauberturm), mit Wilds, Freispielen, einem Bücher-Slot mit Spezialsymbol, einem Kaskaden-Slot mit Goldfeldern und Tresor, einem Slot mit wechselnden Walzenhöhen und bis zu 117.649 Gewinnwegen, einem 7×7-Gruppen-Slot mit Multiplikator-Feldern bis ×128 und einem Slot mit Kronen-Multiplikatoren.
 - Würfeltisch (Craps), europäisches Roulette (mit Setzen zwischen den Feldern und Kesselspielen), Blackjack (mit Teilen) und Poker (Casino Hold’em gegen die Bank) selbst spielen, mit dem Geld aus deinem Casino. Freigeschaltet, sobald der passende Automat oder Tisch steht.
 - Glücksautomat am Eingang zum Selberziehen und goldene Chips als Zufallsbonus.
 - Der Spielstand wird im Browser gespeichert und lässt sich per Code auf ein anderes Gerät mitnehmen.
