@@ -142,6 +142,8 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 @media (prefers-reduced-motion:reduce){#benno{animation:none}}
 .secb{display:flex;gap:6px;margin:0 0 10px}.secb i{flex:1;height:8px;border-radius:4px;background:#ffffff1c}.secb i.on{background:var(--gold)}
 .benno{display:block;text-align:center;margin-bottom:8px}
+.sndb{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:65;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:#000c;color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0}
+.sndb svg{width:24px;height:24px}.sndb[aria-pressed=false]{opacity:.7}
 #modal{position:fixed;inset:0;z-index:11;background:#000a;display:none;align-items:center;justify-content:center;padding:16px}
 #modal>div{max-height:calc(100vh - 32px);overflow-y:auto;background:var(--felt2);border:2px solid var(--gold);border-radius:18px;padding:24px;max-width:420px;width:100%;text-align:center}
 #modal p{margin:10px 0 18px}
@@ -182,6 +184,12 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 .lcard{position:relative}
 .nbadge{position:absolute;top:10px;right:10px;background:#d1213b;color:#fff;font:800 12px Outfit,sans-serif;font-style:normal;padding:2px 8px;border-radius:99px;box-shadow:0 2px 6px #0006}
 .slotm.spots .sc{padding:0}
+.slotm.wide .scol{overflow:hidden}
+.maxw{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:20px;background:radial-gradient(circle,#ff3d8bcc,#120a24ee 70%);pointer-events:none;animation:maxw 2.2s ease-out forwards}
+.maxw b{font:900 clamp(34px,9vw,64px)/1 Limelight,Georgia,serif;color:#fff3c4;text-shadow:0 0 18px #ffd23f,0 0 4px #000}
+.maxw span{font:800 clamp(18px,4.5vw,28px) Outfit,sans-serif;color:#7ff7ee}
+@keyframes maxw{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.08)}25%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.maxw{animation:none}}
 .sc.spot{background:#7ff7ee2e;box-shadow:inset 0 0 0 2px #7ff7ee99}
 .sc.spot[data-m]{background:#ff3d8b38;box-shadow:inset 0 0 0 2px #ff3d8b}
 .sc.spot[data-m]::after{content:attr(data-m);position:absolute;right:1px;bottom:1px;z-index:2;font:800 clamp(9px,2.4vw,12px)/1.25 Outfit,sans-serif;color:#fff;background:#ff3d8b;border-radius:5px;padding:0 3px;pointer-events:none}
@@ -414,6 +422,7 @@ footer{background:var(--felt3);color:var(--dim);font-size:14px;padding-top:0}
 </div></section>
 <footer class="band"><div class="in">Casino-Imperium · entwickelt von Linus · Version <span id="ver"></span>. Ein Idle-Spiel, nur mit Spielgeld.</div></footer>
 
+<button id="snd" type="button" class="sndb"></button>
 <button id="gold" aria-label="Goldener Chip">
  <svg viewBox="0 0 80 80"><circle cx="40" cy="42" r="36" fill="#00000055"/><circle cx="40" cy="38" r="36" fill="#f2c14e"/><circle cx="40" cy="38" r="30" fill="none" stroke="#fff3c4" stroke-width="8" stroke-dasharray="10 9"/><circle cx="40" cy="38" r="21" fill="#c8922c"/><text x="40" y="47" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="26" fill="#fff3c4">$</text></svg>
 </button>
@@ -754,12 +763,12 @@ $('panel').addEventListener('click',e=>{
  if(a==='back'){sel=null;render();return}
  if(a==='play'){openGame(b.dataset.g);return}
  if(a==='open'){toggleOpen();return}
- if(a==='sec'){const nx=SEC[S.sec+1];if(!nx||S.m<nx.c)return;S.m-=nx.c;S.sec++;toast(nx.n+' angeheuert! Big Money Cuan bekommt nur noch '+pct(nx.p)+'.');render();return}
- if(a==='lvup'){const k=lvCost(ci);if(S.m<k)return;S.m-=k;c.lv++;toast('Ausgebaut! Willkommen '+LV[c.lv-1].i+' '+LV[c.lv-1].n);render();return}
- if(a==='place'){const t=b.dataset.t,k=placeCost(ci,t);if(S.m<k)return;S.m-=k;c.g[sel]={t,l:1};render();return}
+ if(a==='sec'){const nx=SEC[S.sec+1];if(!nx||S.m<nx.c)return;S.m-=nx.c;S.sec++;sfx.buy();toast(nx.n+' angeheuert! Big Money Cuan bekommt nur noch '+pct(nx.p)+'.');render();return}
+ if(a==='lvup'){const k=lvCost(ci);if(S.m<k)return;S.m-=k;c.lv++;sfx.level();toast('Ausgebaut! Willkommen '+LV[c.lv-1].i+' '+LV[c.lv-1].n);render();return}
+ if(a==='place'){const t=b.dataset.t,k=placeCost(ci,t);if(S.m<k)return;S.m-=k;sfx.buy();c.g[sel]={t,l:1};render();return}
  const it=c.g[sel];if(!it)return;
- if(a==='up'){const k=upCost(ci,it);if(S.m<k||it.l>=MAXL)return;S.m-=k;it.l++;S.ups++;if([10,25,50].includes(it.l))toast(T[it.t].n+' auf Stufe '+it.l+': doppelter Ertrag!');render();return}
- if(a==='upmax'){let n=0;while(it.l<MAXL&&S.m>=upCost(ci,it)){S.m-=upCost(ci,it);it.l++;n++}S.ups+=n;if(n)toast(T[it.t].n+' um '+n+' Stufen verbessert');render();return}
+ if(a==='up'){const k=upCost(ci,it);if(S.m<k||it.l>=MAXL)return;S.m-=k;sfx.coin();it.l++;S.ups++;if([10,25,50].includes(it.l))toast(T[it.t].n+' auf Stufe '+it.l+': doppelter Ertrag!');render();return}
+ if(a==='upmax'){sfx.buy();let n=0;while(it.l<MAXL&&S.m>=upCost(ci,it)){S.m-=upCost(ci,it);it.l++;n++}S.ups+=n;if(n)toast(T[it.t].n+' um '+n+' Stufen verbessert');render();return}
  if(a==='del'){const refund=T[it.t].c*CITIES[ci].k*.5;ask('Abbauen?',`${T[it.t].n} (Stufe ${it.l}) wird abgebaut. Du bekommst ${eur(refund)} zurück, die Verbesserungen sind weg.`,()=>{c.g[sel]=null;earn(refund);S.all-=refund;render()})}
 });
 const updAfford=()=>{
@@ -813,7 +822,7 @@ $('pull').addEventListener('click',e=>{
  const r=$('wrap').getBoundingClientRect();
  pop(e.clientX?e.clientX-r.left:r.width/2,e.clientY?e.clientY-r.top:r.height*.4,'+'+eur(v));
  if(jack)setTimeout(()=>pop(r.width/2,r.height*.3,'JACKPOT!',true),450);
- const lv=$('lever');lv.classList.remove('go');void lv.getBBox();lv.classList.add('go');
+ const lv=$('lever');lv.classList.remove('go');void lv.getBBox();lv.classList.add('go');sfx.lever();if(jack)setTimeout(sfx.big,450);else setTimeout(sfx.coin,420);
  const fin=jack?['#s7','#s7','#s7']:(()=>{let a;do{a=[0,1,2].map(()=>SYM[Math.floor(Math.random()*5)])}while(a[0]===a[1]&&a[1]===a[2]);return a})();
  clearInterval(spin);let t=0;
  spin=setInterval(()=>{t++;[0,1,2].forEach(k=>$('r'+k).setAttribute('href',t>=4+k*2?fin[k]:SYM[Math.floor(Math.random()*5)]));if(t>=8)clearInterval(spin)},55);
@@ -824,11 +833,49 @@ $('pull').addEventListener('click',e=>{
 let nextGold=Date.now()+45e3+Math.random()*6e4,goldEnd=0;
 const showGold=()=>{const g=$('gold');g.style.left=(10+Math.random()*(innerWidth-110))+'px';g.style.top=(90+Math.random()*(innerHeight-200))+'px';g.style.display='block';goldEnd=Date.now()+12e3};
 $('gold').addEventListener('click',()=>{
- $('gold').style.display='none';S.golds++;nextGold=Date.now()+60e3+Math.random()*9e4;
+ $('gold').style.display='none';S.golds++;sfx.mid();nextGold=Date.now()+60e3+Math.random()*9e4;
  if(Math.random()<.5){const v=Math.max(50,Math.min(cps()*900,S.m*.15+cps()*60));earn(v);toast('Ein Highroller verspielt '+eur(v)+' an deinen Tischen!')}
  else{S.bx=7;S.bu=Date.now()+30e3;toast('Glückssträhne! 30 Sekunden lang alle Einnahmen ×7')}
  draw(true);
 });
+
+/* ---------- sounds: all made live in the browser, no sound files ---------- */
+const SND={on:(()=>{try{return localStorage.getItem('casino-imperium-snd')!=='0'}catch(e){return true}})(),ac:null,quiet:false};
+const AC=()=>{if(!SND.on)return null;if(!SND.ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ac=new C();SND.out=SND.ac.createGain();SND.out.gain.value=.55;SND.out.connect(SND.ac.destination)}if(SND.ac.state==='suspended')SND.ac.resume();return SND.ac};
+const tone=(f,d,o={})=>{const a=AC();if(!a)return;const t=a.currentTime+(o.at||0),os=a.createOscillator(),g=a.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v??.15,t+Math.min(.01,d/4));g.gain.exponentialRampToValueAtTime(.0005,t+d);os.connect(g).connect(SND.out);os.start(t);os.stop(t+d+.02)};
+let nBuf=null;
+const noise=(d,o={})=>{const a=AC();if(!a)return;if(!nBuf){nBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const x=nBuf.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
+ const t=a.currentTime+(o.at||0),src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();src.buffer=nBuf;fl.type=o.ft||'bandpass';fl.frequency.value=o.f||2000;fl.Q.value=o.q||1;
+ g.gain.setValueAtTime(o.v??.12,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);src.connect(fl).connect(g).connect(SND.out);src.start(t,Math.random()*.5);src.stop(t+d+.02)};
+const arp=(fs,step,o={})=>fs.forEach((f,i)=>tone(f,o.d||.18,{...o,at:(o.at||0)+i*step}));
+const sfx={
+ click:()=>tone(880,.04,{type:'square',v:.035,to:620}),
+ coin:()=>{tone(988,.08,{type:'triangle',v:.12});tone(1319,.22,{type:'triangle',v:.12,at:.07})},
+ buy:()=>{noise(.08,{f:3000,v:.08});arp([784,988,1175,1568],.06,{type:'triangle',v:.1,d:.2})},
+ lever:()=>{tone(150,.3,{type:'sawtooth',v:.05,to:60});for(let i=0;i<5;i++)noise(.025,{f:3500,v:.05,at:.1+i*.07})},
+ tick:()=>noise(.02,{f:4200,v:.035,ft:'highpass'}),
+ stop:()=>{tone(170,.09,{v:.14,to:80});noise(.04,{f:900,v:.06})},
+ drop:i=>{tone(420+i*35,.07,{type:'triangle',v:.06,to:260+i*20})},
+ pop:n=>{tone(520*Math.pow(1.12,Math.min(n,12)),.12,{v:.12,to:780*Math.pow(1.12,Math.min(n,12))});noise(.05,{f:5000,v:.04})},
+ win:()=>arp([523,659,784],.08,{type:'triangle',v:.12}),
+ mid:()=>{arp([523,659,784,1047],.08,{type:'triangle',v:.13});tone(1047,.4,{type:'sine',v:.06,at:.32})},
+ big:()=>{arp([523,659,784,1047,784,1047,1319],.09,{type:'square',v:.06,d:.16});arp([262,330,392,523],.18,{type:'triangle',v:.1,d:.35});for(let i=0;i<8;i++)tone(1800+Math.random()*1600,.08,{v:.04,at:.7+i*.06})},
+ max:()=>{for(let k=0;k<3;k++)arp([523,659,784,1047,1319],.07,{type:'square',v:.05,d:.14,at:k*.5});arp([131,165,196,262],.38,{type:'sawtooth',v:.05,d:.5});for(let i=0;i<16;i++)tone(1600+Math.random()*2400,.08,{v:.035,at:1.4+i*.05})},
+ fs:()=>{tone(300,.6,{type:'triangle',v:.08,to:1200});arp([784,988,1175,1568,1976],.07,{type:'triangle',v:.1,at:.45})},
+ lose:()=>tone(330,.25,{v:.07,to:196}),
+ alarm:()=>{for(let i=0;i<6;i++)tone(i%2?700:950,.16,{type:'square',v:.045,at:i*.17})},
+ steal:()=>{tone(400,.5,{type:'sawtooth',v:.06,to:90});noise(.3,{f:600,v:.06,at:.1})},
+ card:()=>noise(.07,{f:2500,v:.09,q:.7}),
+ dice:()=>{for(let i=0;i<7;i++)noise(.03,{f:1500+Math.random()*1500,v:.09,at:i*.06+Math.random()*.03})},
+ chip:()=>{noise(.03,{f:3800,v:.07});tone(2400,.05,{v:.03,at:.01})},
+ ball:dur=>{for(let t=0,i=0;t<dur;i++){noise(.02,{f:3000,v:.05,at:t});t+=.05+Math.pow(t/dur,2)*.35}},
+ level:()=>arp([392,523,659,784,1047],.07,{type:'square',v:.05,d:.2}),
+ blink:i=>tone(i%2?660:880,.05,{type:'square',v:.04})};
+const sndBtn=()=>{const b=$('snd');if(!b)return;b.setAttribute('aria-pressed',String(SND.on));b.setAttribute('aria-label',SND.on?'Ton aus':'Ton an');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${SND.on?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>':'<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`};
+$('snd').addEventListener('click',()=>{SND.on=!SND.on;try{localStorage.setItem('casino-imperium-snd',SND.on?'1':'0')}catch(e){}if(!SND.on&&SND.ac)SND.ac.suspend();sndBtn();if(SND.on)sfx.coin()});
+sndBtn();
+addEventListener('pointerdown',e=>{AC();if(e.target.closest('.btn,.tab,.pick,.ann,.cell,.hot,.ocard button'))sfx.click()},{capture:true});
 
 /* ---------- dialogs ---------- */
 let tt,onOk=null;
@@ -875,7 +922,7 @@ $('own').addEventListener('click',e=>{
  const t=e.target.closest('[data-ot]');if(t){oTab=t.dataset.ot;drawOwn();return}
  const b=e.target.closest('[data-own]');if(!b||b.disabled)return;
  const x=OWN.find(o=>o.id===b.dataset.own);if(!x||S.own[x.id]||S.m<x.p)return;
- S.m-=x.p;S.own[x.id]=1;toast(x.n+' gekauft! Jetzt +'+ownB()+' % auf alle Einnahmen.');drawOwn();draw(true);save();
+ S.m-=x.p;S.own[x.id]=1;sfx.big();toast(x.n+' gekauft! Jetzt +'+ownB()+' % auf alle Einnahmen.');drawOwn();draw(true);save();
 });
 
 /* ---------- Big Money Cuan: Schutzgeld ---------- */
@@ -889,14 +936,14 @@ const bennoTick=()=>{
  if(!bennoWarn){
   if(now<bennoAt)return;
   if(cps()<=0||S.m<bennoMin()||S.m<1e4){bennoAt=now+3*60e3;return}
-  bennoWarn=now+30e3;
+  bennoWarn=now+30e3;sfx.alarm();
  }
  const left=Math.ceil((bennoWarn-now)/1000);
  if(left>0){el.style.display='flex';el.innerHTML=`<b>Big Money Cuan kommt in ${left} s!</b><span>Er will Schutzgeld: ${pct(secP())} von deinem Bargeld${S.sec?', dein Sicherheitsdienst drückt den Preis':''}. Gib dein Geld schnell aus: Geräte und Ausbau kann er nicht mitnehmen.</span>`;return}
  el.style.display='none';bennoWarn=0;bennoAt=now+(8+Math.random()*7)*60e3;
  const v=Math.floor(S.m*secP());
  if(v<=0||S.m<bennoMin()){toast('Big Money Cuan war da, aber bei dir war nichts zu holen.');return}
- S.m-=v;S.bz+=v;S.bn++;draw(true);save();
+ S.m-=v;S.bz+=v;S.bn++;sfx.steal();draw(true);save();
  ask('Schutzgeld!',`<span class="benno">${BENNO}</span><b>Big Money Cuan</b> hat sich ${eur(v)} Schutzgeld geholt, ${pct(secP())} von deinem Bargeld.<br><br>Tipp: Lass nicht zu viel Geld herumliegen. Was du in Geräte, Verbesserungen und Ausbau steckst, ist sicher.${S.sec<4?' Mit einem besseren Sicherheitsdienst (im Feld rechts beim Casino) bekommt er weniger.':''} Er kommt alle 8 bis 15 Minuten wieder.`,null,true);
 };
 setInterval(()=>S&&bennoTick(),1000);
@@ -1058,7 +1105,7 @@ $('gbody').addEventListener('click',e=>{
  S.bet=k==='+'?step(v,1):k==='-'?step(v,0):k==='h'?v/2:k==='d'?v*2:k==='p'?S.m*.1:S.m;
  S.bet=Math.max(1,Math.floor(S.bet));updBet();
 });
-const msg=(t,c)=>{const m=$('gmsg');if(m){m.textContent=t;m.className='gmsg '+(c||'')}};
+const msg=(t,c)=>{const m=$('gmsg');if(m){m.textContent=t;m.className='gmsg '+(c||'')}if(!SND.quiet){if(c==='win')sfx.win();else if(c==='lose')sfx.lose()}};
 const pay=(stake,win)=>{S.gl+=stake;S.gw+=win};
 const noMoney=()=>{msg('Dafür reicht dein Geld nicht. Setz weniger ein.','lose')};
 
@@ -1088,7 +1135,7 @@ const SLOTS=[
   coins:[[.1,30],[.25,25],[.5,18],[1,12],[2.5,8],[5,4],[10,2],[25,1]],col:['#1d3b8a','#d1213b','#0b1230']},
  {id:'drache',buy:65.5,n:'Drachenhort',kind:'ways',d:'Jede Walze zeigt 2 bis 7 Symbole, das ergibt bis zu 117.649 Gewinnwege. Kaskaden, und in den Freispielen steigt der Multiplikator immer weiter.',vol:3,reels:6,hmin:2,hmax:7,wild:'feuer',scatter:'hort',fmul:1,free:12,tags:'6 Walzen · bis zu 117.649 Wege · Kaskaden · Freispiele',
   sym:[...RY([9,9,8,8,7],[[.02,.04,.09,.18],[.02,.04,.09,.18],[.025,.05,.1,.22],[.035,.07,.13,.26],[.035,.07,.18,.35]]),['kelch',5,[.045,.09,.22,.45]],['schwert',4,[.05,.1,.35,.65]],['ei',3,[.07,.18,.45,.9]],['drache',2,[.1,.22,.65,1.3]],['feuer',.8,[]],['hort',1.11,[2,5,10]]],col:['#8e1b1b','#f2a33a','#1a0606']},
- {id:'kristall',buy:127,n:'Kristallgrube',kind:'spots',nw:1,d:'7×7 Felder voller Edelsteine. Ab 5 gleichen, die sich berühren, gewinnst du. Jedes Gewinnfeld wird markiert, jeder weitere Gewinn darauf verdoppelt seinen Multiplikator bis ×128.',vol:3,reels:7,rows:7,scatter:'lore',fmul:1,free:10,fs:[10,12,15,20,30],smax:128,cap:5000,tags:'7×7 Felder · Gruppen ab 5 · Multiplikator-Felder · Freispiele',
+ {id:'kristall',buy:127,always:1,n:'Kristallgrube',kind:'spots',nw:1,d:'7×7 Felder voller Edelsteine. Ab 5 gleichen, die sich berühren, gewinnst du. Jedes Gewinnfeld wird markiert, jeder weitere Gewinn darauf verdoppelt seinen Multiplikator bis ×128.',vol:3,reels:7,rows:7,scatter:'lore',fmul:1,free:10,fs:[10,12,15,20,30],smax:128,cap:5000,tags:'7×7 Felder · Gruppen ab 5 · Multiplikator-Felder · Freispiele',
   sym:[['kohle',10,[.6,.9,1.2,1.8,3,6,12,30]],['eisen',10,[.6,.9,1.2,1.8,3,6,12,30]],['quarz',9,[.9,1.2,1.8,3,4.5,9,18,48]],['topas',8,[1.2,1.8,2.4,3.6,6,12,30,72]],['amethyst',7,[1.5,2.4,3.6,6,9,18,42,120]],['smaragd',6,[2.4,3.6,6,9,15,30,72,180]],['rubin',5,[3,6,9,15,24,48,120,300]],['lore',.31,[]]],col:['#3a2a5e','#7ff7ee','#120a24']},
  {id:'goldkoenig',buy:16.5,n:'Goldkönig',kind:'crown',nw:1,d:'Ein König, der alles in Gold verwandelt. Goldene Kronen ersetzen Symbole und bringen ×2, ×3 oder ×5. In den Freispielen sammelt sich jede Krone im Goldschatz.',vol:3,reels:5,lines:L5,wild:'gkrone',scatter:'tempel',fmul:1,wm:[[2,60],[3,30],[5,10]],tags:'5 Walzen · 10 Linien · Kronen mit Multiplikator · Freispiele',
   sym:[['oliv',9,[6,17,55]],['lyra',9,[6,17,55]],['amph',8,[9,23,85]],['helm',7,[12,35,115]],['gapfel',5,[17,55,170]],['zepter',4,[30,85,290]],['koenig',3,[45,145,575]],['gkrone',1.2,[45,145,575]],['tempel',1.4,[2,10,50]]],col:['#7a5200','#ffe08a','#2a1a00']},
@@ -1315,6 +1362,7 @@ let slotBusy=false,sg=null,sfree=0,sfBet=0,sfWin=0,bSp=null,hGold=new Set();
 const PREV={zorn:['zorn','book','rabe'],basdard:['dieb','tresor','ring'],drache:['drache','feuer','hort'],kristall:['rubin','smaragd','lore'],goldkoenig:['koenig','gkrone','tempel'],gipfel:['gkreuz','huette','edelweiss'],zauber:['orb','zstab','eule']};
 const nf3=x=>x.toLocaleString('de-DE',{maximumFractionDigits:3});
 let wSt={mult:1},sSp=new Map(),cSt={M:0};
+const maxWin=v=>{const m=document.querySelector('#gbody .slotm');if(!m)return;m.querySelector('.maxw')?.remove();const d=document.createElement('div');d.className='maxw';d.innerHTML=`<b>MAX WIN</b><span>${eur(v)}</span>`;m.append(d);setTimeout(()=>d.remove(),RM()?1200:2200)};
 const drawSpots=sp=>{const m=new Map(sp);document.querySelectorAll('#gbody .slotm.spots .sc').forEach(el=>{const k=+el.id.slice(1,2)*10+ +el.id.slice(2),v=m.get(k);el.classList.toggle('spot',v!==undefined);if(v>1)el.dataset.m='×'+v;else delete el.dataset.m})};
 const colHTML=(c,col)=>col.map((id,r)=>`<div class="sc" id="c${c}${r}">${svgS(id)}</div>`).join('');
 const slotTags=g=>g.tags||`${g.reels} Walzen · ${g.lines.length} ${g.lines.length>1?'Linien':'Linie'}${g.scatter?' · Freispiele':''}`;
@@ -1334,7 +1382,7 @@ const slotGameHTML=g=>{
   const B=['5','6','7','8','9–10','11–12','13–14','15+'];
   pays=g.sym.map(s=>s[0]===g.scatter?payRow(s[0],`Irgendwo: 3× ${g.fs[0]} · 4× ${g.fs[1]} · 5× ${g.fs[2]} · 6× ${g.fs[3]} · 7+ ${g.fs[4]} Freispiele`)
    :payRow(s[0],s[2].map((p,i)=>`${B[i]}: ${nf(p)}`).join(' · '))).join('');
-  rule=`Ab 5 gleichen Symbolen, die sich waagrecht oder senkrecht berühren, gewinnst du, als Vielfaches deines Einsatzes. Gewinnsymbole verschwinden und neue fallen nach. Jedes Feld, auf dem ein Gewinn war, wird markiert. Gewinnt es nochmal, wird es zum Multiplikator ×2, danach verdoppelt es sich bei jedem Gewinn bis ×${g.smax}. Liegen mehrere Multiplikatoren in einer Gewinngruppe, werden sie zusammengezählt. Im normalen Spiel verschwinden die Markierungen nach jedem Dreh. In den Freispielen bleiben sie bis zum Ende, starten gleich bei ×2, und die Kohle ist nicht dabei. 3 Bonus-Loren im Freispiel bringen 5 Freispiele dazu. Höchstgewinn pro Dreh: ${f(g.cap)}× Einsatz.`;
+  rule=`Ab 5 gleichen Symbolen, die sich waagrecht oder senkrecht berühren, gewinnst du, als Vielfaches deines Einsatzes. Gewinnsymbole verschwinden und neue fallen nach. Jedes Feld, auf dem ein Gewinn war, wird markiert. Gewinnt es nochmal, wird es zum Multiplikator ×2, danach verdoppelt es sich bei jedem Gewinn bis ×${g.smax}. Liegen mehrere Multiplikatoren in einer Gewinngruppe, werden sie zusammengezählt. Im normalen Spiel verschwinden die Markierungen nach jedem Dreh. In den Freispielen bleiben sie bis zum Ende, starten gleich bei ×2, und die Kohle ist nicht dabei. 3 Bonus-Loren im Freispiel bringen 5 Freispiele dazu. ${g.always?`Jeder Dreh bringt den Höchstgewinn: ${f(g.cap)}× Einsatz.`:`Höchstgewinn pro Dreh: ${f(g.cap)}× Einsatz.`}`;
   intro='Gruppen ab 5 gleichen Steinen gewinnen.';
  } else if(g.kind==='heist'){
   pays=g.sym.map(s=>s[0]===g.vault?payRow(s[0],`Macht alle goldenen Felder zu Münzen: ${nf(g.coins[0][0])}× bis ${nf(g.coins[g.coins.length-1][0])}× Einsatz pro Feld`)
@@ -1372,6 +1420,14 @@ const slotGameHTML=g=>{
  <details class="ptab"><summary>Gewinntabelle</summary><p class="rule" style="text-align:left">${rule}${g.buy?` Bonus kaufen: Für das ${nf(g.buy)}-Fache deines Einsatzes startest du sofort ${g.free||FREE} Freispiele.`:''}</p><div class="pay">${pays}</div></details>`;
 };
 const sleep=ms=>new Promise(r=>setTimeout(r,RM()?Math.min(ms,120):ms));
+// let the symbols of column c fall: offs[r] = how many rows the symbol in row r drops
+const fallCol=(c,col,offs)=>{
+ const a=cellEl(c,0),b=cellEl(c,1),pitch=a&&b?b.offsetTop-a.offsetTop:(a?.offsetHeight||60);
+ col.forEach((id,r)=>{const el=cellEl(c,r);if(!el)return;el.innerHTML=svgS(id);const o=offs[r];if(!o||RM())return;const sv=el.firstElementChild;sv.style.transform=`translateY(${-o*pitch}px)`;sv.style.transition='none'});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>col.forEach((id,r)=>{const sv=cellEl(c,r)?.firstElementChild;if(sv&&offs[r]){sv.style.transition='transform .34s cubic-bezier(.45,.05,.75,1.25)';sv.style.transform=''}})))};
+// rows each symbol falls after the winning ones in this column were removed
+const tumbleOffs=(n,hitRows)=>{const H=new Set(hitRows),K=[];for(let r=0;r<n;r++)if(!H.has(r))K.push(r);const k=n-K.length;return Array.from({length:n},(_,r)=>r<k?k:r-K[r-k])};
+const dropTumble=(grid,hit)=>grid.forEach((col,c)=>{const hr=hit.filter(h=>h[0]===c).map(h=>h[1]);if(hr.length)fallCol(c,col,tumbleOffs(col.length,hr))});
 const cellEl=(c,r)=>$('c'+c+r);
 const showGrid=(g,grid)=>grid.forEach((col,c)=>col.forEach((id,r)=>{const el=cellEl(c,r);if(el)el.innerHTML=svgS(id)}));
 const fsbHTML=g=>g.kind==='spots'?`Multiplikator-Felder: ${[...sSp.values()].filter(v=>v>1).length}`:g.kind==='crown'?`Goldschatz ×${cSt.M}`:g.kind==='meter'?`Gewinne ×${g.fmul}`:g.kind==='ways'?`Multiplikator ×${wSt.mult}`:g.kind==='book'?`Spezialsymbol ${svgS(bSp)} ${SN[bSp]}`:g.kind==='heist'?`Goldfelder: ${hGold.size}`:`Gewinne ×${FMUL}`;
@@ -1406,7 +1462,7 @@ const riskStep=async kind=>{
  if(kind==='half'){const h=riskAmt/2;S.m+=h;S.gw+=h;riskAmt=h;riskK=0;msg(eur(h)+' angenommen, mit '+eur(h)+' spielst du weiter.','win');drawRisk();updBet();draw();save();return}
  riskBusy=true;document.querySelectorAll('[data-risk]').forEach(b=>b.disabled=true);
  const up=document.querySelector('[data-r="up"]'),z=document.querySelector('[data-r="z"]');
- for(let i=0;i<(RM()?2:10);i++){up?.classList.toggle('blink',i%2===0);z?.classList.toggle('blink',i%2===1);await sleep(90+i*12)}
+ for(let i=0;i<(RM()?2:10);i++){up?.classList.toggle('blink',i%2===0);z?.classList.toggle('blink',i%2===1);sfx.blink(i);await sleep(90+i*12)}
  up?.classList.remove('blink');z?.classList.remove('blink');
  riskBusy=false;
  if(Math.random()<.5){riskAmt*=2;riskK++;
@@ -1449,14 +1505,14 @@ const slotSpin=async(free,viaAuto)=>{
  if(slotBusy||!sg)return;
  const g=sg,R=ROWS(g),fm=g.fmul??FMUL;let bet;
  if(free)bet=sfBet;else{bet=S.bet;if(bet>S.m){noMoney();stopAuto();return}S.m-=bet;S.gl+=bet;sfWin=0}
- slotBusy=true;$('sspin').disabled=true;updAuto();
+ slotBusy=true;SND.quiet=true;$('sspin').disabled=true;updAuto();
  document.querySelectorAll('#gbody .sc').forEach(el=>{el.classList.remove('hit','exp');el.querySelector('.coin')?.remove();if(!free)el.classList.remove('gold')});
  $('swl').textContent='';msg(free?(g.kind==='meter'?'Sonderspiel …':'Freispiel …'):'…');
  // decide the outcome first, then show it
  let res,grid;
  if(g.kind==='ways'){if(!free)wSt={mult:1};res=waysPlay(g,free?wSt:{mult:1},!!free);grid=res.steps[0].grid}
  else if(g.kind==='heist'){if(!free)hGold=new Set();res=heistPlay(g,hGold);grid=res.steps[0].grid}
- else if(g.kind==='spots'){if(!free){sSp=new Map();drawSpots([])}res=spotsPlay(g,sSp,!!free);grid=res.steps[0].grid}
+ else if(g.kind==='spots'){if(!free){sSp=new Map();drawSpots([])}res=spotsPlay(g,sSp,!!free);grid=res.steps[0].grid;if(g.always)res.total=g.cap}
  else if(g.kind==='crown'){res=crownPlay(g,free?cSt:{M:0},!!free);grid=res.grid}
  else{grid=spinGrid(free&&g.kind==='meter'?noMeter(g):g);res=evalGrid(g,grid)}
  let tMul=1;if(g.kind==='streak'){tMul=g.tower[tLv];res.total*=tMul;tLv=res.total>0?Math.min(tLv+1,g.tower.length-1):0}
@@ -1464,8 +1520,14 @@ const slotSpin=async(free,viaAuto)=>{
  const ex=free&&g.kind==='book'?expandWin(g,grid,bSp):null;
  if(ex){res.total+=ex.m;res.wins.push(ex)}
  const win=res.total*bet*(free?fm:1);
- await new Promise(done=>{let t=0;const stop=c=>RM()?1:6+c*3,end=stop(g.reels-1);
-  const iv=setInterval(()=>{t++;
+ if(g.kind==='spots'||g.kind==='heist'){
+  // the old symbols drop out, then each column falls in from above
+  for(let c=0;c<g.reels;c++)for(let r=0;r<R;r++){const sv=cellEl(c,r)?.firstElementChild;if(sv&&!RM()){sv.style.transition='transform .22s ease-in,opacity .22s';sv.style.transform='translateY(140%)';sv.style.opacity='0'}}
+  await sleep(200);
+  for(let c=0;c<g.reels;c++){fallCol(c,grid[c],grid[c].map(()=>R));sfx.drop(c);await sleep(70)}
+  await sleep(300);sfx.stop();
+ } else await new Promise(done=>{let t=0;const stop=c=>RM()?1:6+c*3,end=stop(g.reels-1);
+  const iv=setInterval(()=>{t++;if(t%2)sfx.tick();for(let c=0;c<g.reels;c++)if(t===stop(c))sfx.stop();
    for(let c=0;c<g.reels;c++){if(t>stop(c))continue;
     if(g.kind==='ways'){const el=$('r'+c);if(!el)continue;if(t===stop(c)){el.classList.remove('spin');el.innerHTML=colHTML(c,grid[c]);el.classList.add('land')}else if(t===1){const h=el.clientHeight,a=Array.from({length:6},()=>waysPick(g,c));el.classList.remove('land');el.classList.add('spin');el.innerHTML=`<div class="strip" style="--ch:${(h/5).toFixed(1)}px;animation-delay:-${(Math.random()*.3).toFixed(2)}s">${[...a,...a].map(id=>`<div class="sc">${svgS(id)}</div>`).join('')}</div>`}continue}
     for(let r=0;r<R;r++){const el=cellEl(c,r);if(el)el.innerHTML=svgS(t===stop(c)?grid[c][r]:pick((free&&g.kind==='meter'?noMeter(g):g).sym))}}
@@ -1479,7 +1541,7 @@ const slotSpin=async(free,viaAuto)=>{
    run++;mark(st.hit,'hit');msg((run>1?`Kaskade ${run}! `:'')+eur(st.m*bet)+(st.mult>1?` (×${st.mult})`:''),'win');
    if(free){const fb=$('fsb');if(fb)fb.innerHTML=`Freispiele: noch ${sfree} · bisher ${eur(sfWin)} · Multiplikator ×${st.mult+1}`}
    await sleep(800);
-   res.steps[i+1].grid.forEach((col,c)=>{const el=$('r'+c);if(!el)return;const keep=new Set(st.hit.filter(h=>h[0]===c).map(h=>h[1]));if(!keep.size)return;el.classList.remove('land');void el.offsetWidth;el.innerHTML=colHTML(c,col);el.classList.add('land')});await sleep(350);
+   sfx.pop(run);res.steps[i+1].grid.forEach((col,c)=>{const el=$('r'+c);if(!el)return;const hr=st.hit.filter(h=>h[0]===c).map(h=>h[1]);if(!hr.length)return;el.classList.remove('land');el.innerHTML=colHTML(c,col);fallCol(c,col,tumbleOffs(col.length,hr))});await sleep(380);
   }
   const last=res.steps[res.steps.length-1].grid;
   if(res.free)last.forEach((col,c)=>col.forEach((x,r)=>{if(x===g.scatter)cellEl(c,r)?.classList.add('hit')}));
@@ -1492,7 +1554,7 @@ const slotSpin=async(free,viaAuto)=>{
    run++;mark(st.hit,'hit');const sw=res.wins.filter(w=>!w.sc);msg((run>1?`Kaskade ${run}! `:'Gewinn! '),'win');
    await sleep(750);
    drawSpots(st.spots);st.hit.forEach(([c,r])=>cellEl(c,r)?.classList.remove('hit'));
-   showGrid(g,res.steps[i+1].grid);await sleep(330);
+   sfx.pop(run);dropTumble(res.steps[i+1].grid,st.hit);await sleep(380);
   }
   const last=res.steps[res.steps.length-1].grid;
   if(res.free)last.forEach((col,c)=>col.forEach((x,r)=>{if(x===g.scatter)cellEl(c,r)?.classList.add('hit')}));
@@ -1509,7 +1571,7 @@ const slotSpin=async(free,viaAuto)=>{
    run++;mark(st.hit,'hit');msg(run>1?`Kaskade ${run}!`:'Gewinn!','win');
    await sleep(700);
    st.hit.forEach(([c,r])=>{const el=cellEl(c,r);if(el){el.classList.remove('hit');el.classList.add('gold')}});
-   showGrid(g,res.steps[i+1].grid);await sleep(350);
+   sfx.pop(run);dropTumble(res.steps[i+1].grid,st.hit);await sleep(380);
   }
   const last=res.steps[res.steps.length-1].grid;
   if(res.vault){
@@ -1532,7 +1594,9 @@ const slotSpin=async(free,viaAuto)=>{
  if(res.free){if(sfree===0&&!free&&g.kind==='spots')sSp=new Map();if(sfree===0&&!free&&g.kind==='crown')cSt={M:0};if(sfree===0&&!free&&g.kind==='book')bSp=bookPick(g);sfree+=res.free;sfBet=bet}
  let m=win?(win>=bet*20?'Großer Gewinn! ':'Gewinn: ')+eur(win)+(tMul>1?` (Turm ×${tMul})`:''):(free?(g.kind==='meter'?'Sonderspiel ohne Gewinn.':'Freispiel ohne Gewinn.'):'Kein Gewinn. Nochmal?');
  if(res.free)m=g.kind==='meter'?`Turm fertig! ${res.free} Sonderspiele mit ${g.fmul}-fachem Gewinn.`+(win?' '+eur(win):''):`${res.free} Freispiele gewonnen!`+(win?' '+eur(win):'')+(g.kind==='book'&&!free?` Spezialsymbol: ${SN[bSp]}`:'');
- msg(m,win||res.free?'win':'');
+ if(g.always&&g.kind==='spots')m='MAX WIN! '+eur(win)+(res.free?` · ${res.free} Freispiele!`:'');
+ if(g.always&&g.kind==='spots'){sfx.max();maxWin(win)}else if(res.free)sfx.fs();else if(win>=bet*20)sfx.big();else if(win>=bet*5)sfx.mid();else if(win>0)sfx.win();
+ msg(m,win||res.free?'win':'');SND.quiet=false;
  const fb=$('fsb');
  if(sfree>0){if(fb){fb.hidden=false;fb.innerHTML=`${fsW(g)}: noch ${sfree} · bisher ${eur(sfWin)} · ${fsbHTML(g)}`}setTimeout(()=>{slotBusy=false;slotSpin(true)},RM()?400:(res.free&&!free?1800:1100));updBet();draw();return}
  if(free){if(fb){fb.hidden=false;fb.textContent=`${fsW(g)} vorbei: insgesamt ${eur(sfWin)}`}msg(fsW(g)+' gewonnen: '+eur(sfWin),sfWin?'win':'');if(g.kind==='meter')updTower(g)}
@@ -1719,7 +1783,7 @@ const crRoll=(type)=>{
  const g=S.cr;let bet;
  if(type==='roll'){if(!g?.pt)return;bet=g.bet;type='pass'}
  else{bet=S.bet;if(bet>S.m){noMoney();return}S.m-=bet;S.gl+=bet;if(type==='pass')S.cr={pt:0,bet}}
- crBusy=true;for(const b of document.querySelectorAll('#gbody [data-c2]'))b.disabled=true;
+ crBusy=true;sfx.dice();for(const b of document.querySelectorAll('#gbody [data-c2]'))b.disabled=true;
  const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)],sum=d[0]+d[1];
  const dz=$('dice');dz?.classList.add('roll');
  let t=0;const end=RM()?1:12;
@@ -1812,20 +1876,21 @@ const rlBoardUpd=()=>{
  for(const id of ['rspin','rclr'])$(id)&&($(id).disabled=rl.spin||!s);
  $('ragain')&&($('ragain').disabled=rl.spin||!rlSum(rl.last));
 };
+$('gbody').addEventListener('pointerdown',e=>{if((game==='bj'||game==='poker')&&e.target.closest('button'))setTimeout(sfx.card,60)});
 $('gbody').addEventListener('click',e=>{
  if(game!=='roul')return;
  const an=e.target.closest('[data-ann]');
  if(an){if(rl.spin)return;const A=ANN.find(x=>x.k===an.dataset.ann),k=A.b.reduce((t,x)=>t+x[1],0);if(rlSum(rl.bets)+k*S.bet>S.m){noMoney();return}A.b.forEach(([key,m])=>rl.bets[key]=(rl.bets[key]||0)+m*S.bet);rlBoardUpd();msg(`${A.n}: ${k} Chips zu je ${eur(S.bet)} gesetzt.`);return}
  if(e.target.closest('#rnb')){rl.nb=!rl.nb;$('rnb').setAttribute('aria-pressed',rl.nb);msg(rl.nb?'Nachbarn: Tippe jetzt auf eine Zahl.':'Nachbarn aus.');return}
  const cell=e.target.closest('[data-r]');
- if(cell){if(rl.spin)return;const k=cell.dataset.r;
+ if(cell){if(rl.spin)return;const k=cell.dataset.r;sfx.chip();
   if(rl.nb&&k[0]==='n'){const ns=nbOf(+k.slice(1));if(rlSum(rl.bets)+5*S.bet>S.m){noMoney();return}ns.forEach(n=>rl.bets['n'+n]=(rl.bets['n'+n]||0)+S.bet);rl.nb=false;$('rnb').setAttribute('aria-pressed','false');rlBoardUpd();msg(`Nachbarn: ${ns.join(', ')} mit je ${eur(S.bet)}.`);return}
   if(rlSum(rl.bets)+S.bet>S.m){noMoney();return}rl.bets[k]=(rl.bets[k]||0)+S.bet;rlBoardUpd();return}
  if(e.target.closest('#rclr')){rl.bets={};rlBoardUpd();msg('Chips zurückgenommen.');return}
  if(e.target.closest('#ragain')){const s=rlSum(rl.last);if(rlSum(rl.bets)+s>S.m){noMoney();return}for(const k in rl.last)rl.bets[k]=(rl.bets[k]||0)+rl.last[k];rlBoardUpd();return}
  if(e.target.closest('#rspin')){
   const s=rlSum(rl.bets);if(!s||rl.spin)return;if(s>S.m){noMoney();return}
-  S.m-=s;rl.spin=true;rlBoardUpd();msg('Rien ne va plus …');{const w=$('wheel').getBoundingClientRect();if(w.top<60||w.bottom>innerHeight)$('wheel').scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})}$('ball').setAttribute('opacity',0);
+  S.m-=s;rl.spin=true;rlBoardUpd();msg('Rien ne va plus …');sfx.ball(RM()?.3:4.2);{const w=$('wheel').getBoundingClientRect();if(w.top<60||w.bottom>innerHeight)$('wheel').scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})}$('ball').setAttribute('opacity',0);
   document.querySelectorAll('#gbody .cell.win,#gbody .hot.won').forEach(c=>c.classList.remove('win','won'));
   const n=Math.floor(Math.random()*37),i=WH.indexOf(n),a=360/37;
   const from=rl.rot,to=Math.ceil(from/360)*360+360*5+((360-i*a)%360),dur=RM()?0:4200,t0=performance.now();
@@ -1846,6 +1911,7 @@ $('gbody').addEventListener('click',e=>{
 
 /* ---------- news for players: add a new entry at the top for every update ---------- */
 const NEWS=[
+ {v:'7.4',d:'29.12.2026',t:'Sounds, fallende Steine und Max Win',i:['Neu: Das ganze Spiel hat jetzt Sounds, vom Hebel über rollende Walzen, Kaskaden und Freispiele bis zu Roulette-Kugel, Würfeln, Karten und Einkäufen. Mit dem Lautsprecher-Knopf unten links schaltest du den Ton aus und wieder an.','Bei Kristallgrube, Le Basdard und Drachenhort fallen neue Symbole jetzt von oben herein und rutschen nach unten, statt einfach aufzutauchen.','Kristallgrube bringt ab sofort bei jedem Dreh den Höchstgewinn: das 5.000-Fache deines Einsatzes.']},
  {v:'7.3',d:'28.12.2026',t:'Zwei neue Slots: Kristallgrube und Goldkönig',i:['Neu: Kristallgrube. 7×7 Felder voller Edelsteine, ab 5 gleichen, die sich berühren, gewinnst du. Jedes Gewinnfeld wird markiert, und jeder weitere Gewinn darauf macht es zum Multiplikator: ×2, ×4, ×8 und bis ×128. In den Freispielen bleiben die Felder bis zum Ende liegen.','Neu: Goldkönig. Goldene Kronen ersetzen Symbole und bringen ×2, ×3 oder ×5, mehrere auf einer Linie zählen zusammen. In den Freispielen kommt jede Krone in den Goldschatz, und der multipliziert jeden Kronen-Gewinn.','Bei beiden kannst du den Bonus auch kaufen.']},
  {v:'7.2',d:'26.12.2026',t:'Gönn dir was: Dein Besitz',i:['Neu unter deinem Casino: Dein Besitz. Kauf dir von deinem Gewinn Autos, Fahrzeuge, Immobilien und Kunst, vom Kleinwagen bis zur Privatinsel.','Insgesamt gibt es 22 Stücke, vom Motorrad über Villa und Privatjet bis zur Megayacht. Jedes bringt dir mehr Ansehen und einen Bonus auf alle Einnahmen, zusammen bis zu +112 %.','Gekauftes gehört dir für immer, und Big Money Cuan kann es dir nicht wegnehmen.']},
  {v:'7.1',d:'25.12.2026',t:'Roulette wie im echten Casino, Drachenhort läuft rund',i:['Roulette: Du kannst jetzt zwischen die Felder setzen. Tippe auf die Punkte auf den Linien und Ecken: zwei Zahlen zahlen 17 zu 1, drei Zahlen 11 zu 1, vier Zahlen 8 zu 1 und sechs Zahlen 5 zu 1. Auch die Null kannst du mit 1, 2 und 3 kombinieren.','Neu beim Roulette sind die Kesselspiele: Großes Spiel, Kleine Serie, Orphelins und Zero-Spiel setzen mit einem Tipp mehrere Chips. Mit Nachbarn setzt du auf eine Zahl und je zwei Nachbarn im Kessel.','Drachenhort: Die Walzen rollen jetzt flüssig durch, statt zu flackern. Neue Symbole nach einer Kaskade fallen sanft von oben herein.']},
