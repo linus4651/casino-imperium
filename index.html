@@ -1135,7 +1135,7 @@ const SLOTS=[
   coins:[[.1,30],[.25,25],[.5,18],[1,12],[2.5,8],[5,4],[10,2],[25,1]],col:['#1d3b8a','#d1213b','#0b1230']},
  {id:'drache',buy:65.5,n:'Drachenhort',kind:'ways',d:'Jede Walze zeigt 2 bis 7 Symbole, das ergibt bis zu 117.649 Gewinnwege. Kaskaden, und in den Freispielen steigt der Multiplikator immer weiter.',vol:3,reels:6,hmin:2,hmax:7,wild:'feuer',scatter:'hort',fmul:1,free:12,tags:'6 Walzen · bis zu 117.649 Wege · Kaskaden · Freispiele',
   sym:[...RY([9,9,8,8,7],[[.02,.04,.09,.18],[.02,.04,.09,.18],[.025,.05,.1,.22],[.035,.07,.13,.26],[.035,.07,.18,.35]]),['kelch',5,[.045,.09,.22,.45]],['schwert',4,[.05,.1,.35,.65]],['ei',3,[.07,.18,.45,.9]],['drache',2,[.1,.22,.65,1.3]],['feuer',.8,[]],['hort',1.11,[2,5,10]]],col:['#8e1b1b','#f2a33a','#1a0606']},
- {id:'kristall',buy:127,always:1,n:'Kristallgrube',kind:'spots',nw:1,d:'7×7 Felder voller Edelsteine. Ab 5 gleichen, die sich berühren, gewinnst du. Jedes Gewinnfeld wird markiert, jeder weitere Gewinn darauf verdoppelt seinen Multiplikator bis ×128.',vol:3,reels:7,rows:7,scatter:'lore',fmul:1,free:10,fs:[10,12,15,20,30],smax:128,cap:5000,tags:'7×7 Felder · Gruppen ab 5 · Multiplikator-Felder · Freispiele',
+ {id:'kristall',buy:127,fsMax:1,n:'Kristallgrube',kind:'spots',nw:1,d:'7×7 Felder voller Edelsteine. Ab 5 gleichen, die sich berühren, gewinnst du. Jedes Gewinnfeld wird markiert, jeder weitere Gewinn darauf verdoppelt seinen Multiplikator bis ×128.',vol:3,reels:7,rows:7,scatter:'lore',fmul:1,free:10,fs:[10,12,15,20,30],smax:128,cap:5000,tags:'7×7 Felder · Gruppen ab 5 · Multiplikator-Felder · Freispiele',
   sym:[['kohle',10,[.6,.9,1.2,1.8,3,6,12,30]],['eisen',10,[.6,.9,1.2,1.8,3,6,12,30]],['quarz',9,[.9,1.2,1.8,3,4.5,9,18,48]],['topas',8,[1.2,1.8,2.4,3.6,6,12,30,72]],['amethyst',7,[1.5,2.4,3.6,6,9,18,42,120]],['smaragd',6,[2.4,3.6,6,9,15,30,72,180]],['rubin',5,[3,6,9,15,24,48,120,300]],['lore',.31,[]]],col:['#3a2a5e','#7ff7ee','#120a24']},
  {id:'goldkoenig',buy:16.5,n:'Goldkönig',kind:'crown',nw:1,d:'Ein König, der alles in Gold verwandelt. Goldene Kronen ersetzen Symbole und bringen ×2, ×3 oder ×5. In den Freispielen sammelt sich jede Krone im Goldschatz.',vol:3,reels:5,lines:L5,wild:'gkrone',scatter:'tempel',fmul:1,wm:[[2,60],[3,30],[5,10]],tags:'5 Walzen · 10 Linien · Kronen mit Multiplikator · Freispiele',
   sym:[['oliv',9,[6,17,55]],['lyra',9,[6,17,55]],['amph',8,[9,23,85]],['helm',7,[12,35,115]],['gapfel',5,[17,55,170]],['zepter',4,[30,85,290]],['koenig',3,[45,145,575]],['gkrone',1.2,[45,145,575]],['tempel',1.4,[2,10,50]]],col:['#7a5200','#ffe08a','#2a1a00']},
@@ -1363,6 +1363,7 @@ const PREV={zorn:['zorn','book','rabe'],basdard:['dieb','tresor','ring'],drache:
 const nf3=x=>x.toLocaleString('de-DE',{maximumFractionDigits:3});
 let wSt={mult:1},sSp=new Map(),cSt={M:0};
 const maxWin=v=>{const m=document.querySelector('#gbody .slotm');if(!m)return;m.querySelector('.maxw')?.remove();const d=document.createElement('div');d.className='maxw';d.innerHTML=`<b>MAX WIN</b><span>${eur(v)}</span>`;m.append(d);setTimeout(()=>d.remove(),RM()?1200:2200)};
+const fsSpots=g=>{const m=new Map();if(g.fsMax)for(let c=0;c<g.reels;c++)for(let r=0;r<ROWS(g);r++)m.set(c*10+r,2);return m};
 const drawSpots=sp=>{const m=new Map(sp);document.querySelectorAll('#gbody .slotm.spots .sc').forEach(el=>{const k=+el.id.slice(1,2)*10+ +el.id.slice(2),v=m.get(k);el.classList.toggle('spot',v!==undefined);if(v>1)el.dataset.m='×'+v;else delete el.dataset.m})};
 const colHTML=(c,col)=>col.map((id,r)=>`<div class="sc" id="c${c}${r}">${svgS(id)}</div>`).join('');
 const slotTags=g=>g.tags||`${g.reels} Walzen · ${g.lines.length} ${g.lines.length>1?'Linien':'Linie'}${g.scatter?' · Freispiele':''}`;
@@ -1382,7 +1383,7 @@ const slotGameHTML=g=>{
   const B=['5','6','7','8','9–10','11–12','13–14','15+'];
   pays=g.sym.map(s=>s[0]===g.scatter?payRow(s[0],`Irgendwo: 3× ${g.fs[0]} · 4× ${g.fs[1]} · 5× ${g.fs[2]} · 6× ${g.fs[3]} · 7+ ${g.fs[4]} Freispiele`)
    :payRow(s[0],s[2].map((p,i)=>`${B[i]}: ${nf(p)}`).join(' · '))).join('');
-  rule=`Ab 5 gleichen Symbolen, die sich waagrecht oder senkrecht berühren, gewinnst du, als Vielfaches deines Einsatzes. Gewinnsymbole verschwinden und neue fallen nach. Jedes Feld, auf dem ein Gewinn war, wird markiert. Gewinnt es nochmal, wird es zum Multiplikator ×2, danach verdoppelt es sich bei jedem Gewinn bis ×${g.smax}. Liegen mehrere Multiplikatoren in einer Gewinngruppe, werden sie zusammengezählt. Im normalen Spiel verschwinden die Markierungen nach jedem Dreh. In den Freispielen bleiben sie bis zum Ende, starten gleich bei ×2, und die Kohle ist nicht dabei. 3 Bonus-Loren im Freispiel bringen 5 Freispiele dazu. ${g.always?`Jeder Dreh bringt den Höchstgewinn: ${f(g.cap)}× Einsatz.`:`Höchstgewinn pro Dreh: ${f(g.cap)}× Einsatz.`}`;
+  rule=`Ab 5 gleichen Symbolen, die sich waagrecht oder senkrecht berühren, gewinnst du, als Vielfaches deines Einsatzes. Gewinnsymbole verschwinden und neue fallen nach. Jedes Feld, auf dem ein Gewinn war, wird markiert. Gewinnt es nochmal, wird es zum Multiplikator ×2, danach verdoppelt es sich bei jedem Gewinn bis ×${g.smax}. Liegen mehrere Multiplikatoren in einer Gewinngruppe, werden sie zusammengezählt. Im normalen Spiel verschwinden die Markierungen nach jedem Dreh. In den Freispielen bleiben sie bis zum Ende, starten gleich bei ×2, und die Kohle ist nicht dabei. Die Freispiele sind eine Max-Win-Runde: Alle 49 Felder starten mit ×2, und die Runde läuft so lange, bis sie zusammen den Höchstgewinn von ${f(g.cap)}× Einsatz erreicht hat. Reichen die Freispiele nicht, gibt es eine Verlängerung um 3 Freispiele, und alle Multiplikatoren verdoppeln sich.`;
   intro='Gruppen ab 5 gleichen Steinen gewinnen.';
  } else if(g.kind==='heist'){
   pays=g.sym.map(s=>s[0]===g.vault?payRow(s[0],`Macht alle goldenen Felder zu Münzen: ${nf(g.coins[0][0])}× bis ${nf(g.coins[g.coins.length-1][0])}× Einsatz pro Feld`)
@@ -1493,7 +1494,7 @@ const buyBonus=()=>{
  ask('Bonus kaufen?',`Für ${eur(k)} (${nf(g.buy)}× Einsatz) startest du sofort ${g.free||FREE} Freispiele mit ${eur(S.bet)} Einsatz.`,()=>{
   if(sg!==g||slotBusy||sfree>0||S.m<k)return;
   stopAuto();S.m-=k;S.gl+=k;sfWin=0;sfBet=S.bet;sfree=g.free||FREE;
-  if(g.kind==='book')bSp=bookPick(g);if(g.kind==='heist')hGold=new Set();if(g.kind==='ways')wSt={mult:1};if(g.kind==='spots'){sSp=new Map();drawSpots([])}if(g.kind==='crown')cSt={M:0};
+  if(g.kind==='book')bSp=bookPick(g);if(g.kind==='heist')hGold=new Set();if(g.kind==='ways')wSt={mult:1};if(g.kind==='spots'){sSp=fsSpots(g);drawSpots([...sSp])}if(g.kind==='crown')cSt={M:0};
   document.querySelectorAll('#gbody .sc').forEach(el=>{el.classList.remove('hit','exp','gold');el.querySelector('.coin')?.remove()});
   const fb=$('fsb');if(fb){fb.hidden=false;fb.innerHTML=`Freispiele: noch ${sfree} · bisher ${eur(0)} · ${fsbHTML(g)}`}
   msg(`Bonus gekauft! ${sfree} Freispiele`+(g.kind==='book'?`, Spezialsymbol: ${SN[bSp]}`:''),'win');
@@ -1512,14 +1513,16 @@ const slotSpin=async(free,viaAuto)=>{
  let res,grid;
  if(g.kind==='ways'){if(!free)wSt={mult:1};res=waysPlay(g,free?wSt:{mult:1},!!free);grid=res.steps[0].grid}
  else if(g.kind==='heist'){if(!free)hGold=new Set();res=heistPlay(g,hGold);grid=res.steps[0].grid}
- else if(g.kind==='spots'){if(!free){sSp=new Map();drawSpots([])}res=spotsPlay(g,sSp,!!free);grid=res.steps[0].grid;if(g.always)res.total=g.cap}
+ else if(g.kind==='spots'){if(!free){sSp=new Map();drawSpots([])}res=spotsPlay(g,sSp,!!free);grid=res.steps[0].grid}
  else if(g.kind==='crown'){res=crownPlay(g,free?cSt:{M:0},!!free);grid=res.grid}
  else{grid=spinGrid(free&&g.kind==='meter'?noMeter(g):g);res=evalGrid(g,grid)}
  let tMul=1;if(g.kind==='streak'){tMul=g.tower[tLv];res.total*=tMul;tLv=res.total>0?Math.min(tLv+1,g.tower.length-1):0}
  if(g.kind==='meter'&&!free){let n=0;grid.forEach(col=>col.forEach(x=>{if(x===g.meter)n++}));S.tw[g.id]=(S.tw[g.id]||0)+n;if(S.tw[g.id]>=g.need){S.tw[g.id]=0;res.free=g.free}}
  const ex=free&&g.kind==='book'?expandWin(g,grid,bSp):null;
  if(ex){res.total+=ex.m;res.wins.push(ex)}
- const win=res.total*bet*(free?fm:1);
+ let win=res.total*bet*(free?fm:1),fsMaxed=false;
+ // Kristallgrube: the free spin round as a whole pays exactly the max win
+ if(free&&g.fsMax&&sfWin+win>=g.cap*bet){win=Math.max(0,g.cap*bet-sfWin);fsMaxed=true;res.free=0}
  if(g.kind==='spots'||g.kind==='heist'){
   // the old symbols drop out, then each column falls in from above
   for(let c=0;c<g.reels;c++)for(let r=0;r<R;r++){const sv=cellEl(c,r)?.firstElementChild;if(sv&&!RM()){sv.style.transition='transform .22s ease-in,opacity .22s';sv.style.transform='translateY(140%)';sv.style.opacity='0'}}
@@ -1591,15 +1594,18 @@ const slotSpin=async(free,viaAuto)=>{
   if(g.kind==='streak'&&tMul>1&&win>0)$('swl').textContent+=` · Turm ×${tMul}`}
  const riskIt=isTower(g)&&!free&&!viaAuto&&win>0&&!res.free;
  if(!riskIt){S.m+=win;S.gw+=win}if(free){sfree--;sfWin+=win}
- if(res.free){if(sfree===0&&!free&&g.kind==='spots')sSp=new Map();if(sfree===0&&!free&&g.kind==='crown')cSt={M:0};if(sfree===0&&!free&&g.kind==='book')bSp=bookPick(g);sfree+=res.free;sfBet=bet}
+ let ext=false;
+ if(free&&g.fsMax){if(fsMaxed)sfree=0;else if(sfree===0&&!res.free){sfree=3;ext=true;for(const [k,v] of sSp)sSp.set(k,Math.min(g.smax,v*2));drawSpots([...sSp])}}
+ if(res.free){if(sfree===0&&!free&&g.kind==='spots'){sSp=fsSpots(g);setTimeout(()=>drawSpots([...sSp]),900)}if(sfree===0&&!free&&g.kind==='crown')cSt={M:0};if(sfree===0&&!free&&g.kind==='book')bSp=bookPick(g);sfree+=res.free;sfBet=bet}
  let m=win?(win>=bet*20?'Großer Gewinn! ':'Gewinn: ')+eur(win)+(tMul>1?` (Turm ×${tMul})`:''):(free?(g.kind==='meter'?'Sonderspiel ohne Gewinn.':'Freispiel ohne Gewinn.'):'Kein Gewinn. Nochmal?');
  if(res.free)m=g.kind==='meter'?`Turm fertig! ${res.free} Sonderspiele mit ${g.fmul}-fachem Gewinn.`+(win?' '+eur(win):''):`${res.free} Freispiele gewonnen!`+(win?' '+eur(win):'')+(g.kind==='book'&&!free?` Spezialsymbol: ${SN[bSp]}`:'');
- if(g.always&&g.kind==='spots')m='MAX WIN! '+eur(win)+(res.free?` · ${res.free} Freispiele!`:'');
- if(g.always&&g.kind==='spots'){sfx.max();maxWin(win)}else if(res.free)sfx.fs();else if(win>=bet*20)sfx.big();else if(win>=bet*5)sfx.mid();else if(win>0)sfx.win();
+ if(ext)m+=' Verlängerung: +3 Freispiele, alle Multiplikatoren verdoppelt!';
+ if(fsMaxed)m='MAX WIN erreicht! Die Freispiele zahlen '+eur(sfWin)+'.';
+ if(fsMaxed){sfx.max();maxWin(sfWin)}else if(ext||res.free)sfx.fs();else if(win>=bet*20)sfx.big();else if(win>=bet*5)sfx.mid();else if(win>0)sfx.win();
  msg(m,win||res.free?'win':'');SND.quiet=false;
  const fb=$('fsb');
  if(sfree>0){if(fb){fb.hidden=false;fb.innerHTML=`${fsW(g)}: noch ${sfree} · bisher ${eur(sfWin)} · ${fsbHTML(g)}`}setTimeout(()=>{slotBusy=false;slotSpin(true)},RM()?400:(res.free&&!free?1800:1100));updBet();draw();return}
- if(free){if(fb){fb.hidden=false;fb.textContent=`${fsW(g)} vorbei: insgesamt ${eur(sfWin)}`}msg(fsW(g)+' gewonnen: '+eur(sfWin),sfWin?'win':'');if(g.kind==='meter')updTower(g)}
+ if(free){if(fb){fb.hidden=false;fb.textContent=`${fsW(g)} vorbei: insgesamt ${eur(sfWin)}`+(fsMaxed?' · MAX WIN':'')}if(!fsMaxed)msg(fsW(g)+' gewonnen: '+eur(sfWin),sfWin?'win':'');if(g.kind==='meter')updTower(g)}
  slotBusy=false;if(riskIt){startRisk(win);updBet();updAuto();draw();save();return}
  if($('sspin'))$('sspin').disabled=false;updBet();updAuto();draw();save();
  autoNext();
@@ -1911,7 +1917,8 @@ $('gbody').addEventListener('click',e=>{
 
 /* ---------- news for players: add a new entry at the top for every update ---------- */
 const NEWS=[
- {v:'7.4',d:'29.12.2026',t:'Sounds, fallende Steine und Max Win',i:['Neu: Das ganze Spiel hat jetzt Sounds, vom Hebel über rollende Walzen, Kaskaden und Freispiele bis zu Roulette-Kugel, Würfeln, Karten und Einkäufen. Mit dem Lautsprecher-Knopf unten links schaltest du den Ton aus und wieder an.','Bei Kristallgrube, Le Basdard und Drachenhort fallen neue Symbole jetzt von oben herein und rutschen nach unten, statt einfach aufzutauchen.','Kristallgrube bringt ab sofort bei jedem Dreh den Höchstgewinn: das 5.000-Fache deines Einsatzes.']},
+ {v:'7.5',d:'29.12.2026',t:'Kristallgrube: Max-Win-Freispiele',i:['Normale Drehs bei Kristallgrube zahlen wieder ganz normal.','Dafür sind die Freispiele jetzt eine Max-Win-Runde: Alle 49 Felder starten schon mit ×2, und die Runde bringt zusammen immer den Höchstgewinn, das 5.000-Fache deines Einsatzes.','Reichen die Freispiele dafür nicht, gibt es eine Verlängerung: 3 Freispiele mehr, und alle Multiplikatoren verdoppeln sich.']},
+ {v:'7.4',d:'29.12.2026',t:'Sounds, fallende Steine und Max Win',i:['Neu: Das ganze Spiel hat jetzt Sounds, vom Hebel über rollende Walzen, Kaskaden und Freispiele bis zu Roulette-Kugel, Würfeln, Karten und Einkäufen. Mit dem Lautsprecher-Knopf unten links schaltest du den Ton aus und wieder an.','Bei Kristallgrube, Le Basdard und Drachenhort fallen neue Symbole jetzt von oben herein und rutschen nach unten, statt einfach aufzutauchen.','Kristallgrube hat jetzt Max-Win-Freispiele, mehr dazu in Version 7.5.']},
  {v:'7.3',d:'28.12.2026',t:'Zwei neue Slots: Kristallgrube und Goldkönig',i:['Neu: Kristallgrube. 7×7 Felder voller Edelsteine, ab 5 gleichen, die sich berühren, gewinnst du. Jedes Gewinnfeld wird markiert, und jeder weitere Gewinn darauf macht es zum Multiplikator: ×2, ×4, ×8 und bis ×128. In den Freispielen bleiben die Felder bis zum Ende liegen.','Neu: Goldkönig. Goldene Kronen ersetzen Symbole und bringen ×2, ×3 oder ×5, mehrere auf einer Linie zählen zusammen. In den Freispielen kommt jede Krone in den Goldschatz, und der multipliziert jeden Kronen-Gewinn.','Bei beiden kannst du den Bonus auch kaufen.']},
  {v:'7.2',d:'26.12.2026',t:'Gönn dir was: Dein Besitz',i:['Neu unter deinem Casino: Dein Besitz. Kauf dir von deinem Gewinn Autos, Fahrzeuge, Immobilien und Kunst, vom Kleinwagen bis zur Privatinsel.','Insgesamt gibt es 22 Stücke, vom Motorrad über Villa und Privatjet bis zur Megayacht. Jedes bringt dir mehr Ansehen und einen Bonus auf alle Einnahmen, zusammen bis zu +112 %.','Gekauftes gehört dir für immer, und Big Money Cuan kann es dir nicht wegnehmen.']},
  {v:'7.1',d:'25.12.2026',t:'Roulette wie im echten Casino, Drachenhort läuft rund',i:['Roulette: Du kannst jetzt zwischen die Felder setzen. Tippe auf die Punkte auf den Linien und Ecken: zwei Zahlen zahlen 17 zu 1, drei Zahlen 11 zu 1, vier Zahlen 8 zu 1 und sechs Zahlen 5 zu 1. Auch die Null kannst du mit 1, 2 und 3 kombinieren.','Neu beim Roulette sind die Kesselspiele: Großes Spiel, Kleine Serie, Orphelins und Zero-Spiel setzen mit einem Tipp mehrere Chips. Mit Nachbarn setzt du auf eine Zahl und je zwei Nachbarn im Kessel.','Drachenhort: Die Walzen rollen jetzt flüssig durch, statt zu flackern. Neue Symbole nach einer Kaskade fallen sanft von oben herein.']},
